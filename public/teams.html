@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team & Access: NEMSU Admin Building</title>
+    <style>
+        /* Variables and Base Styles (Consistent) */
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --light-color: #ecf0f1;
+            --card-bg: #34495e;
+            --task-bg: #4a6372;
+            --success-color: #2ecc71;
+            --warning-color: #f1c40f;
+            --danger-color: #e74c3c;
+            --font-family: 'Arial', sans-serif;
+            --sidebar-width: 200px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--primary-color);
+            color: var(--light-color);
+            display: flex;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- Global Button Style --- */
+        .btn {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.3s;
+        }
+        .btn:hover { opacity: 0.8; }
+        .btn-invite { background-color: var(--success-color); color: var(--primary-color); }
+        .btn-primary { background-color: var(--secondary-color); color: var(--primary-color); }
+        .btn-secondary { background-color: var(--task-bg); color: var(--light-color); }
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--card-bg);
+            padding: 20px 15px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+            flex-shrink: 0;
+        }
+        .sidebar a {
+            display: block;
+            color: var(--light-color);
+            text-decoration: none;
+            padding: 10px 5px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+            font-size: 0.9rem;
+        }
+        .sidebar a:hover, .sidebar .active {
+            background-color: var(--task-bg);
+        }
+
+        /* --- Main Content Area --- */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* --- Top Bar (Project Header) --- */
+        .top-bar {
+            padding: 15px 30px;
+            background-color: var(--primary-color);
+            border-bottom: 1px solid var(--card-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .project-title {
+            font-size: 1.8rem;
+            color: var(--secondary-color);
+        }
+
+        /* --- Team Container --- */
+        .team-container {
+            padding: 30px;
+            flex-grow: 1;
+        }
+
+        .section-header {
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--card-bg);
+            padding-bottom: 15px;
+        }
+        
+        /* --- Member Grid and Cards --- */
+        .member-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .member-card {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .member-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed var(--task-bg);
+        }
+
+        .member-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--task-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--secondary-color);
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .member-info h4 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .member-info p {
+            margin: 2px 0 0;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        .role-tag {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        /* Role Colors */
+        .role-pm { background-color: var(--secondary-color); color: var(--primary-color); }
+        .role-engineer { background-color: var(--progress-color); color: var(--light-color); }
+        .role-contractor { background-color: var(--warning-color); color: var(--primary-color); }
+        .role-client { background-color: var(--success-color); color: var(--primary-color); }
+        
+        .access-details {
+            margin: 15px 0;
+        }
+        .access-details strong {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+        }
+        
+        .member-actions {
+            margin-top: auto; /* Push actions to the bottom */
+            display: flex;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid var(--task-bg);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h3>Project Navigation</h3>
+        <a href="dashboard.html" title="Go to all projects">← Dashboard</a>
+        <hr style="border-color: var(--primary-color); margin: 15px 0;">
+        <a href="workspace.html">📝 Task List / Board</a>
+        <a href="budget.html">💰 Budget & Costs</a>
+        <a href="documents.html">📄 Documents & Specs</a>
+        <a href="#" class="active">👥 Team & Access</a>
+        <a href="#">📊 Reports & Analysis</a>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="top-bar">
+            <h1 class="project-title">NEMSU Admin Building <span style="font-size: 1rem; opacity: 0.6;">/ Team Directory</span></h1>
+            <div class="view-controls">
+                <button class="btn btn-invite" onclick="alert('Open Invite Member Modal')">
+                    <span style="font-size: 1.1em; margin-right: 5px;">+</span> Invite New Member
+                </button>
+                <button class="btn btn-primary" onclick="alert('Open Role Management Screen')">
+                    Manage Roles
+                </button>
+            </div>
+        </div>
+
+        <div class="team-container">
+            
+            <div class="section-header">
+                <h2>Project Team Members (5 Active)</h2>
+            </div>
+
+            <div class="member-grid">
+                
+                <div class="member-card">
+                    <div class="member-header">
+                        <div class="member-avatar" style="background-color: var(--secondary-color);">PM</div>
+                        <div class="member-info">
+                            <h4>You (Project Manager)</h4>
+                            <p>pm_lead@construction.com</p>
+                        </div>
+                    </div>
+                    <span class="role-tag role-pm">Project Manager (Admin)</span>
+                    <div class="access-details">
+                        <strong>Access:</strong> Full Read/Write, Manage Users, Budget Control.
+                    </div>
+                    <div class="member-actions">
+                        <button class="btn btn-secondary" disabled>Your Profile</button>
+                    </div>
+                </div>
+                
+                <div class="member-card">
+                    <div class="member-header">
+                        <div class="member-avatar">SA</div>
+                        <div class="member-info">
+                            <h4>Sarah Adams</h4>
+                            <p>sarah.adams@nemsu.eng</p>
+                        </div>
+                    </div>
+                    <span class="role-tag role-engineer">Structural Engineer</span>
+                    <div class="access-details">
+                        <strong>Access:</strong> Read All, Write Tasks, Write Documents (Drafts).
+                    </div>
+                    <div class="member-actions">
+                        <button class="btn btn-primary" onclick="alert('Edit Sarah\'s Role/Permissions')">Edit Role</button>
+                        <button class="btn btn-secondary" onclick="alert('Remove Sarah Adams from project?')">Remove</button>
+                    </div>
+                </div>
+                
+                <div class="member-card">
+                    <div class="member-header">
+                        <div class="member-avatar" style="color: var(--primary-color);">CB</div>
+                        <div class="member-info">
+                            <h4>Contractor Bob</h4>
+                            <p>bob.contract@alpha.co</p>
+                        </div>
+                    </div>
+                    <span class="role-tag role-contractor">Lead Contractor (Alpha Team)</span>
+                    <div class="access-details">
+                        <strong>Access:</strong> Read Tasks/Docs, Write Tasks (Own), Read Budget.
+                    </div>
+                    <div class="member-actions">
+                        <button class="btn btn-primary" onclick="alert('Edit Contractor Bob\'s Role/Permissions')">Edit Role</button>
+                        <button class="btn btn-secondary" onclick="alert('Remove Contractor Bob from project?')">Remove</button>
+                    </div>
+                </div>
+                
+                <div class="member-card">
+                    <div class="member-header">
+                        <div class="member-avatar" style="background-color: var(--success-color);">CS</div>
+                        <div class="member-info">
+                            <h4>Client Stakeholder</h4>
+                            <p>client.rep@nemsu.edu</p>
+                        </div>
+                    </div>
+                    <span class="role-tag role-client">Client Representative</span>
+                    <div class="access-details">
+                        <strong>Access:</strong> Read All, Approve Documents/Reviews.
+                    </div>
+                    <div class="member-actions">
+                        <button class="btn btn-primary" onclick="alert('Edit Client Stakeholder\'s Role/Permissions')">Edit Role</button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

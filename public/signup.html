@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Construction Project Progress Tracking System</title>
+    <style>
+        /* Basic Reset and Variables (Consistent with other pages) */
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --light-color: #ecf0f1;
+            --accent-color: #e67e22;
+            --form-bg: rgba(52, 73, 94, 0.9);
+            --font-family: 'Arial', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--primary-color);
+            color: var(--light-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        /* --- Sign Up Container Styling --- */
+        .signup-container {
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            border-radius: 12px;
+            background-color: var(--form-bg);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+        }
+
+        p.intro {
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        /* --- Form Styling --- */
+        .signup-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        select { /* Added select for styling */
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--primary-color);
+            border-radius: 6px;
+            background-color: var(--primary-color);
+            color: var(--light-color);
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            /* Style for dropdown appearance */
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill="%23ecf0f1" d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 12px top 50%;
+            background-size: 12px;
+            padding-right: 30px;
+        }
+
+        input:focus,
+        select:focus { /* Added select focus */
+            border-color: var(--secondary-color);
+            outline: none;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+        }
+
+        /* --- Button Styling --- */
+        .btn-submit {
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-decoration: none;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: var(--accent-color);
+            color: var(--light-color);
+            margin-top: 15px;
+        }
+
+        .btn-submit:hover {
+            background-color: #d35400;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- Footer Links --- */
+        .footer-links {
+            margin-top: 25px;
+            font-size: 0.9rem;
+        }
+
+        .footer-links a {
+            color: var(--secondary-color);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-color);
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="signup-container">
+        <h2>Create Your Account</h2>
+        <p class="intro">Start your free trial today and revolutionize your project tracking.</p>
+
+        <form class="signup-form" onsubmit="handleSignup(event)">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" required placeholder="John Doe">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Work Email</label>
+                <input type="email" id="email" name="email" required placeholder="name@company.com">
+            </div>
+
+            <div class="form-group">
+                <label for="role">Your Role</label>
+                <select id="role" name="role" required>
+                    <option value="" disabled selected>Select your role in the project</option>
+                    <option value="project-manager">Project Manager</option>
+                    <option value="engineer">Engineer</option>
+                    <option value="contractor">Contractor</option>
+                    <option value="client">Client</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="password">Choose Password</label>
+                <input type="password" id="password" name="password" required placeholder="Min. 8 characters">
+            </div>
+
+            <div class="form-group">
+                <label for="confirm-password">Confirm Password</label>
+                <input type="password" id="confirm-password" name="confirm-password" required placeholder="Re-enter password">
+            </div>
+
+            <button type="submit" class="btn-submit">Complete Registration</button>
+        </form>
+
+        <div class="footer-links">
+            Already have an account? <a href="login.html">Log In Here</a>
+        </div>
+    </div>
+
+    <script>
+        function handleSignup(event) {
+            event.preventDefault();
+
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            const selectedRole = document.getElementById('role').value;
+
+            if (password !== confirmPassword) {
+                alert("Error: Passwords do not match.");
+                return;
+            }
+
+            if (selectedRole === "") {
+                alert("Error: Please select your role.");
+                return;
+            }
+
+            // Data collected for the server:
+            const userData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                role: selectedRole,
+                // password: password, // Do NOT log passwords in real life!
+            };
+
+            console.log("Registration attempt submitted. User data:", userData);
+            alert(`Registration successful for role: ${selectedRole}! You will now be redirected.`);
+            // Example redirection: window.location.href = '/dashboard.html';
+        }
+    </script>
+
+</body>
+</html>

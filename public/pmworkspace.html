@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace: NEMSU Admin Building</title>
+    <style>
+        /* Variables and Base Styles (Consistent) */
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --light-color: #ecf0f1;
+            --card-bg: #34495e;
+            --task-bg: #4a6372;
+            --success-color: #2ecc71;
+            --warning-color: #f1c40f;
+            --progress-color: #9b59b6;
+            --danger-color: #e74c3c;
+            --font-family: 'Arial', sans-serif;
+            --sidebar-width: 200px;
+            --modal-backdrop: rgba(0, 0, 0, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--primary-color);
+            color: var(--light-color);
+            display: flex;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- Global Button & Form Styles --- */
+        .btn {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.3s;
+        }
+        .btn:hover { opacity: 0.8; }
+        .btn-add { background-color: var(--success-color); color: var(--primary-color); }
+        .btn-secondary { background-color: var(--card-bg); color: var(--light-color); }
+        .btn-primary { background-color: var(--secondary-color); color: var(--primary-color); }
+
+        input[type="text"], input[type="date"], select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--primary-color);
+            border-radius: 4px;
+            background-color: var(--primary-color);
+            color: var(--light-color);
+            font-size: 1rem;
+            margin-top: 5px;
+        }
+        select { appearance: none; }
+        textarea { resize: vertical; min-height: 80px; }
+
+        /* --- Sidebar Navigation (Unchanged) --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--card-bg);
+            padding: 20px 15px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+            flex-shrink: 0;
+        }
+        .sidebar a {
+            display: block;
+            color: var(--light-color);
+            text-decoration: none;
+            padding: 10px 5px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+            font-size: 0.9rem;
+        }
+        .sidebar a:hover, .sidebar .active {
+            background-color: var(--task-bg);
+        }
+
+        /* --- Main Content Area (Unchanged) --- */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* --- Top Bar & Status Bar (Unchanged) --- */
+        .top-bar {
+            padding: 15px 30px;
+            background-color: var(--primary-color);
+            border-bottom: 1px solid var(--card-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .project-title {
+            font-size: 1.8rem;
+            color: var(--secondary-color);
+        }
+
+        .status-bar {
+            display: flex;
+            padding: 10px 30px;
+            background-color: var(--card-bg);
+            gap: 10px;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        .status-filter {
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .status-filter:hover { background-color: var(--task-bg); }
+        .status-filter.all { background-color: var(--secondary-color); color: var(--primary-color); }
+        
+        /* --- Task Board / Task Card (Unchanged styles, added cursor grab) --- */
+        .task-board-container {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        .task-columns {
+            display: flex;
+            gap: 20px;
+            min-width: 1000px;
+        }
+
+        .task-column {
+            flex: 1;
+            min-width: 300px;
+            background-color: var(--task-bg);
+            border-radius: 8px;
+            padding: 15px;
+            max-height: calc(100vh - 150px);
+            overflow-y: auto;
+        }
+
+        .column-header {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--light-color);
+            border-bottom: 2px solid var(--card-bg);
+            padding-bottom: 10px;
+        }
+        .column-header .count {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+            margin-left: 5px;
+        }
+
+        .task-card {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid;
+            cursor: pointer; /* Changed from grab to pointer for click focus */
+        }
+
+        /* --- Task Priority & Status Colors (Unchanged) --- */
+        .status-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .status-todo { background-color: #7f8c8d; }
+        .status-progress { background-color: var(--progress-color); }
+        .status-review { background-color: var(--warning-color); color: var(--primary-color); }
+        .status-complete { background-color: var(--success-color); }
+        .priority-high { color: #e74c3c; font-weight: bold; }
+        .priority-low { color: #3498db; }
+        #column-todo .task-card { border-left-color: #7f8c8d; }
+        #column-progress .task-card { border-left-color: var(--progress-color); }
+        #column-review .task-card { border-left-color: var(--warning-color); }
+        #column-complete .task-card { border-left-color: var(--success-color); }
+        
+        /* --- MODAL STYLES --- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: var(--modal-backdrop);
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 700px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--primary-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            color: var(--secondary-color);
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--light-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover { color: var(--danger-color); }
+
+        .modal-details p {
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .modal-details strong {
+            display: inline-block;
+            width: 120px;
+            color: var(--secondary-color);
+        }
+
+        .modal-actions {
+            margin-top: 25px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h3>Project Navigation</h3>
+        <a href="dashboard.html" title="Go to all projects">← Dashboard</a>
+        <hr style="border-color: var(--primary-color); margin: 15px 0;">
+        <a href="#" class="active">📝 Task List / Board</a>
+        <a href="#">💰 Budget & Costs</a>
+        <a href="#">📄 Documents & Specs</a>
+        <a href="#">👥 Team & Access</a>
+        <a href="#">📊 Reports & Analysis</a>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="top-bar">
+            <h1 class="project-title">NEMSU Admin Building <span style="font-size: 1rem; opacity: 0.6;">(Project Manager View)</span></h1>
+            <div class="view-controls">
+                <button class="btn btn-add" onclick="openAddTaskModal()">
+                    + Add New Task
+                </button>
+                <button class="btn btn-secondary">... Menu</button>
+            </div>
+        </div>
+
+        <div class="status-bar">
+            View: 
+            <span class="status-filter all">All Tasks (8)</span>
+            <span class="status-filter">Overdue (1)</span>
+            <span class="status-filter">Assigned to Me (3)</span>
+        </div>
+
+        <div class="task-board-container">
+            <div class="task-columns">
+                
+                <div class="task-column" id="column-todo">
+                    <div class="column-header" style="color: #7f8c8d;">TO DO <span class="count">(3)</span></div>
+                    
+                    <div class="task-card" onclick="openTaskDetailsModal('Architectural Sign-off', 'High', '2026-01-15', 'Requires final approval from lead architect before moving to procurement phase.', 'Architect Bob', 'To Do')">
+                        <h4>Architectural Sign-off</h4>
+                        <p>High Priority | Due: 2026-01-15</p>
+                        <p class="priority-high">Priority: High</p>
+                        <span class="status-tag status-todo">To Do</span>
+                    </div>
+
+                    <div class="task-card" onclick="openTaskDetailsModal('Order Steel Beams (Phase 1)', 'Low', '2026-03-01', 'Procurement of structural steel for the main frame. Check vendor quotes.', 'Engineer Sarah', 'To Do')">
+                        <h4>Order Steel Beams (Phase 1)</h4>
+                        <p>Assigned: Engineer Sarah</p>
+                        <p class="priority-low">Priority: Low</p>
+                        <span class="status-tag status-todo">To Do</span>
+                    </div>
+
+                    <div class="task-card" onclick="openTaskDetailsModal('Site Access Permits Renewal', 'High', '2025-12-30', 'OVERDUE: Must renew local government permits immediately to avoid work stoppage.', 'Project Manager', 'To Do')">
+                        <h4>Site Access Permits Renewal</h4>
+                        <p>Due: 2025-12-30 (Overdue)</p>
+                        <p class="priority-high">Priority: High</p>
+                        <span class="status-tag status-todo">To Do</span>
+                    </div>
+                </div>
+
+                <div class="task-column" id="column-progress">
+                    <div class="column-header" style="color: var(--progress-color);">IN PROGRESS <span class="count">(2)</span></div>
+                    
+                    <div class="task-card" onclick="openTaskDetailsModal('Foundation Excavation', 'Medium', '2026-02-15', 'Excavation nearing 50% completion. Weather delays are minor.', 'Contractor Team Alpha', 'In Progress')">
+                        <h4>Foundation Excavation</h4>
+                        <p>Contractor Team Alpha</p>
+                        <span class="status-tag status-progress">In Progress</span>
+                    </div>
+
+                    <div class="task-card" onclick="openTaskDetailsModal('Geotechnical Survey Analysis', 'High', '2026-01-30', 'Reviewing final soil bearing capacity reports.', 'Engineer Mark', 'In Progress')">
+                        <h4>Geotechnical Survey Analysis</h4>
+                        <p>Assigned: Engineer Mark</p>
+                        <span class="status-tag status-progress">In Progress</span>
+                    </div>
+                </div>
+
+                <div class="task-column" id="column-review">
+                    <div class="column-header" style="color: var(--warning-color);">READY FOR REVIEW <span class="count">(1)</span></div>
+                    
+                    <div class="task-card" onclick="openTaskDetailsModal('Initial Site Safety Audit Report', 'High', '2026-01-10', 'Final safety report submitted by auditor. Requires PM sign-off.', 'Auditor Jane', 'Ready for Review')">
+                        <h4>Initial Site Safety Audit Report</h4>
+                        <p>Requires PM approval.</p>
+                        <span class="status-tag status-review">Review</span>
+                    </div>
+                </div>
+
+                <div class="task-column" id="column-complete">
+                    <div class="column-header" style="color: var(--success-color);">COMPLETE <span class="count">(2)</span></div>
+                    
+                    <div class="task-card" onclick="openTaskDetailsModal('Client Briefing & Kickoff', 'High', '2025-11-20', 'Successful project kickoff meeting with all stakeholders.', 'Project Manager', 'Complete')">
+                        <h4>Client Briefing & Kickoff</h4>
+                        <p>Completed: 2025-11-20</p>
+                        <span class="status-tag status-complete">Complete</span>
+                    </div>
+
+                    <div class="task-card" onclick="openTaskDetailsModal('Initial Land Survey', 'Medium', '2025-11-15', 'Topographical survey finalized and verified.', 'Engineer Sarah', 'Complete')">
+                        <h4>Initial Land Survey</h4>
+                        <p>Verified by Client</p>
+                        <span class="status-tag status-complete">Complete</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div id="taskDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="taskModalTitle">Task Details: Architectural Sign-off</h3>
+                <button class="close-btn" onclick="closeTaskDetailsModal()">&times;</button>
+            </div>
+            
+            <div class="modal-details">
+                <p><strong>Status:</strong> <span id="taskModalStatus" class="status-tag status-todo">To Do</span></p>
+                <p><strong>Priority:</strong> <span id="taskModalPriority">High</span></p>
+                <p><strong>Assigned To:</strong> <span id="taskModalAssigned">Architect Bob</span></p>
+                <p><strong>Due Date:</strong> <span id="taskModalDueDate">2026-01-15</span></p>
+                
+                <hr style="border-color: var(--primary-color); margin: 20px 0;">
+                
+                <p><strong>Description:</strong></p>
+                <p id="taskModalDescription" style="opacity: 0.9;">Requires final approval from lead architect before moving to procurement phase.</p>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="alert('Viewing comments and attachments...')">View Activity</button>
+                <button class="btn btn-primary" onclick="alert('Task has been updated/marked complete!')">Update Task Status</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="addTaskModal" class="modal">
+        <div class="modal-content" style="max-width: 550px;">
+            <div class="modal-header">
+                <h3>Add New Task to NEMSU Admin Building</h3>
+                <button class="close-btn" onclick="closeAddTaskModal()">&times;</button>
+            </div>
+            
+            <form onsubmit="handleNewTask(event)">
+                <label for="newTaskName">Task Title:</label>
+                <input type="text" id="newTaskName" required placeholder="e.g., Pour Concrete for Foundation Slab">
+                
+                <label for="newTaskDesc">Description:</label>
+                <textarea id="newTaskDesc" placeholder="Detailed steps and requirements..."></textarea>
+                
+                <div style="display: flex; gap: 20px;">
+                    <div style="flex: 1;">
+                        <label for="newTaskAssigned">Assigned To:</label>
+                        <select id="newTaskAssigned" required>
+                            <option value="pm">Project Manager</option>
+                            <option value="eng_s">Engineer Sarah</option>
+                            <option value="eng_m">Engineer Mark</option>
+                            <option value="con_a">Contractor Alpha</option>
+                        </select>
+                    </div>
+                    <div style="flex: 1;">
+                        <label for="newTaskPriority">Priority:</label>
+                        <select id="newTaskPriority" required>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label for="newTaskDueDate">Due Date:</label>
+                <input type="date" id="newTaskDueDate" required>
+                
+                <button type="submit" class="btn btn-add" style="width: 100%; margin-top: 25px;">Create Task</button>
+            </form>
+        </div>
+    </div>
+
+
+    <script>
+        // --- Modal 1: Task Details ---
+        const detailsModal = document.getElementById('taskDetailsModal');
+
+        function openTaskDetailsModal(title, priority, dueDate, description, assigned, status) {
+            document.getElementById('taskModalTitle').innerText = 'Task Details: ' + title;
+            document.getElementById('taskModalPriority').innerText = priority;
+            document.getElementById('taskModalAssigned').innerText = assigned;
+            document.getElementById('taskModalDueDate').innerText = dueDate;
+            document.getElementById('taskModalDescription').innerText = description;
+            
+            const statusSpan = document.getElementById('taskModalStatus');
+            statusSpan.innerText = status;
+            statusSpan.className = 'status-tag'; // Reset classes
+            if (status === 'To Do') statusSpan.classList.add('status-todo');
+            if (status === 'In Progress') statusSpan.classList.add('status-progress');
+            if (status === 'Ready for Review') statusSpan.classList.add('status-review');
+            if (status === 'Complete') statusSpan.classList.add('status-complete');
+
+            detailsModal.style.display = 'block';
+        }
+
+        function closeTaskDetailsModal() {
+            detailsModal.style.display = 'none';
+        }
+
+        // --- Modal 2: Add New Task ---
+        const addTaskModal = document.getElementById('addTaskModal');
+
+        function openAddTaskModal() {
+            addTaskModal.style.display = 'block';
+        }
+
+        function closeAddTaskModal() {
+            addTaskModal.style.display = 'none';
+        }
+
+        function handleNewTask(event) {
+            event.preventDefault();
+            const name = document.getElementById('newTaskName').value;
+            // In a real application, you'd send data and update the board here
+            console.log('New Task Created:', {
+                title: name,
+                assigned: document.getElementById('newTaskAssigned').value,
+                priority: document.getElementById('newTaskPriority').value,
+                dueDate: document.getElementById('newTaskDueDate').value,
+            });
+            alert(`Task "${name}" has been created and placed in the TO DO column.`);
+            closeAddTaskModal();
+        }
+
+
+        // Close modals when user clicks anywhere outside of them
+        window.onclick = function(event) {
+            if (event.target === detailsModal) {
+                closeTaskDetailsModal();
+            }
+            if (event.target === addTaskModal) {
+                closeAddTaskModal();
+            }
+        }
+    </script>
+
+</body>
+</html>

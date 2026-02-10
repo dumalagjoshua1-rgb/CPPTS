@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Construction Project Progress Tracking System</title>
+    <style>
+        /* Basic Reset and Variables (Consistent with Cover Page) */
+        :root {
+            --primary-color: #2c3e50; /* Dark Blue/Charcoal - for background/text */
+            --secondary-color: #3498db; /* Bright Blue - for buttons/accents */
+            --light-color: #ecf0f1; /* Light Gray/Off-white - for text */
+            --accent-color: #e67e22; /* Orange/Accent - for hover */
+            --form-bg: rgba(52, 73, 94, 0.9); /* Slightly lighter dark background for form */
+            --font-family: 'Arial', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--primary-color);
+            color: var(--light-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        /* --- Login Container Styling --- */
+        .login-container {
+            width: 100%;
+            max-width: 400px; /* Standard width for a form */
+            padding: 40px;
+            border-radius: 12px;
+            background-color: var(--form-bg);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: var(--secondary-color);
+        }
+
+        /* --- Form Styling --- */
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--primary-color);
+            border-radius: 6px;
+            background-color: var(--primary-color);
+            color: var(--light-color);
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+        }
+
+        /* --- Button Styling --- */
+        .btn-submit {
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-decoration: none;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--accent-color);
+            color: var(--light-color);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- Footer Links --- */
+        .footer-links {
+            margin-top: 25px;
+            font-size: 0.9rem;
+        }
+
+        .footer-links a {
+            color: var(--secondary-color);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-color);
+            text-decoration: underline;
+        }
+
+        .separator {
+            margin: 0 10px;
+            color: var(--light-color);
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <h2>Login</h2>
+
+        <form class="login-form" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required placeholder="name@company.com">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="••••••••">
+            </div>
+
+            <button type="submit" class="btn-submit">Login to Dashboard</button>
+        </form>
+
+        <div class="footer-links">
+            <a href="#">Forgot Password?</a>
+            <span class="separator">|</span>
+            <a href="index.html">Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        function handleLogin(event) {
+            event.preventDefault();
+            // In a real application, this is where you would send the data to a server
+            const email = document.getElementById('email').value;
+            console.log("Attempting login for:", email);
+
+            alert("Login attempt submitted! (Check console for email). In a live system, you would now be redirected.");
+            // Example redirection (if successful): window.location.href = '/dashboard.html';
+        }
+
+        // OPTIONAL: Update the main cover page (index.html) button to link to this file
+        // For the full connection, make sure the 'Login' button in your index.html points here:
+        // <a href="login.html" class="btn btn-login" id="loginBtn">Login</a>
+    </script>
+
+</body>
+</html>

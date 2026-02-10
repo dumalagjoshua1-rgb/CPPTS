@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documents & Specs: NEMSU Admin Building</title>
+    <style>
+        /* Variables and Base Styles (Consistent) */
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --light-color: #ecf0f1;
+            --card-bg: #34495e;
+            --task-bg: #4a6372;
+            --success-color: #2ecc71;
+            --warning-color: #f1c40f;
+            --danger-color: #e74c3c;
+            --font-family: 'Arial', sans-serif;
+            --sidebar-width: 200px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--primary-color);
+            color: var(--light-color);
+            display: flex;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- Global Button Style --- */
+        .btn {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.3s;
+        }
+        .btn:hover { opacity: 0.8; }
+        .btn-upload { background-color: var(--secondary-color); color: var(--primary-color); }
+        .btn-secondary { background-color: var(--card-bg); color: var(--light-color); }
+        
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--card-bg);
+            padding: 20px 15px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+            flex-shrink: 0;
+        }
+        .sidebar a {
+            display: block;
+            color: var(--light-color);
+            text-decoration: none;
+            padding: 10px 5px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+            font-size: 0.9rem;
+        }
+        .sidebar a:hover, .sidebar .active {
+            background-color: var(--task-bg);
+        }
+
+        /* --- Main Content Area --- */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* --- Top Bar (Project Header) --- */
+        .top-bar {
+            padding: 15px 30px;
+            background-color: var(--primary-color);
+            border-bottom: 1px solid var(--card-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .project-title {
+            font-size: 1.8rem;
+            color: var(--secondary-color);
+        }
+
+        /* --- Documents Container --- */
+        .documents-container {
+            padding: 30px;
+            flex-grow: 1;
+        }
+
+        .document-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--card-bg);
+            padding-bottom: 15px;
+        }
+
+        .document-header h2 {
+            font-size: 1.5rem;
+            color: var(--light-color);
+        }
+
+        /* --- File List Styling --- */
+        .file-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            transition: background-color 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .file-item:hover {
+            background-color: var(--task-bg);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .file-icon {
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+        }
+
+        .file-name {
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .file-metadata {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            display: flex;
+            gap: 15px;
+        }
+
+        /* Folder Specific Styling */
+        .folder-list > .file-item {
+            background-color: var(--task-bg);
+            border-left: 5px solid var(--warning-color); /* Highlight folders */
+        }
+
+        .folder-content {
+            padding-left: 30px;
+            margin-top: -5px; /* Pull up to hide gap */
+            margin-bottom: 20px;
+        }
+        
+        .folder-content .file-item {
+            background-color: var(--primary-color);
+            border-left: 3px solid var(--secondary-color);
+        }
+
+        .file-tag {
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h3>Project Navigation</h3>
+        <a href="dashboard.html" title="Go to all projects">← Dashboard</a>
+        <hr style="border-color: var(--primary-color); margin: 15px 0;">
+        <a href="workspace.html">📝 Task List / Board</a>
+        <a href="budget.html">💰 Budget & Costs</a>
+        <a href="#" class="active">📄 Documents & Specs</a>
+        <a href="#">👥 Team & Access</a>
+        <a href="#">📊 Reports & Analysis</a>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="top-bar">
+            <h1 class="project-title">NEMSU Admin Building <span style="font-size: 1rem; opacity: 0.6;">/ Documentation Center</span></h1>
+            <div class="view-controls">
+                <button class="btn btn-upload" onclick="alert('Open Upload File Modal')">
+                    <span style="font-size: 1.1em; margin-right: 5px;">↑</span> Upload New File
+                </button>
+                <button class="btn btn-secondary" onclick="alert('Download All Project Files...')">
+                    Download All
+                </button>
+            </div>
+        </div>
+
+        <div class="documents-container">
+            
+            <div class="document-header">
+                <h2>Project Files and Folders</h2>
+                <div class="file-metadata">Last Updated: 2025-12-11</div>
+            </div>
+
+            <ul class="file-list">
+                
+                <li class="file-item folder-list" onclick="toggleFolder('drawingsFolder')">
+                    <div class="file-info">
+                        <span class="file-icon" style="color: var(--warning-color);">📁</span>
+                        <span class="file-name">01_Architectural_Drawings (R3)</span>
+                    </div>
+                    <div class="file-metadata">
+                        <span style="color: var(--warning-color);">5 Files</span>
+                    </div>
+                </li>
+                <div id="drawingsFolder" class="folder-content" style="display:none;">
+                    <li class="file-item" onclick="alert('Viewing Final Floor Plans (PDF)')">
+                        <div class="file-info">
+                            <span class="file-icon">📜</span>
+                            <span class="file-name">A-001_Final_Floor_Plans.pdf</span>
+                        </div>
+                        <div class="file-metadata">
+                            <span>15 MB</span>
+                            <span>Version 3.0</span>
+                            <span class="file-tag" style="background-color: var(--danger-color);">CRITICAL</span>
+                        </div>
+                    </li>
+                    <li class="file-item" onclick="alert('Viewing Structural CAD files')">
+                        <div class="file-info">
+                            <span class="file-icon">⚙️</span>
+                            <span class="file-name">S-200_Steel_Assembly.dwg</span>
+                        </div>
+                        <div class="file-metadata">
+                            <span>1.2 MB</span>
+                            <span>Uploaded by Mark</span>
+                        </div>
+                    </li>
+                </div>
+
+                <li class="file-item folder-list" onclick="toggleFolder('legalFolder')">
+                    <div class="file-info">
+                        <span class="file-icon" style="color: var(--warning-color);">📁</span>
+                        <span class="file-name">02_Contracts_and_Legal</span>
+                    </div>
+                    <div class="file-metadata">
+                        <span style="color: var(--warning-color);">3 Files</span>
+                    </div>
+                </li>
+                <div id="legalFolder" class="folder-content" style="display:none;">
+                    <li class="file-item" onclick="alert('Viewing Main Client Contract')">
+                        <div class="file-info">
+                            <span class="file-icon">⚖️</span>
+                            <span class="file-name">NEMSU_Client_Contract_V1.pdf</span>
+                        </div>
+                        <div class="file-metadata">
+                            <span>300 KB</span>
+                            <span>Signed 2025-11-10</span>
+                        </div>
+                    </li>
+                </div>
+
+                <li class="file-item" onclick="alert('Viewing Site Safety Report')">
+                    <div class="file-info">
+                        <span class="file-icon">🚨</span>
+                        <span class="file-name">Site_Safety_Audit_Q4_2025.pdf</span>
+                    </div>
+                    <div class="file-metadata">
+                        <span>4.5 MB</span>
+                        <span>Auditor Jane</span>
+                        <span class="file-tag" style="background-color: var(--success-color);">APPROVED</span>
+                    </div>
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+    <script>
+        function toggleFolder(folderId) {
+            const folderContent = document.getElementById(folderId);
+            if (folderContent.style.display === 'none' || folderContent.style.display === '') {
+                folderContent.style.display = 'block';
+            } else {
+                folderContent.style.display = 'none';
+            }
+        }
+
+        // To link the sidebar correctly:
+        // You should also update the budget.html sidebar to link to this page.
+        // In budget.html, find: <a href="#">📄 Documents & Specs</a>
+        // And change to: <a href="documents.html">📄 Documents & Specs</a>
+        
+        // And update the workspace.html sidebar to link to this page.
+        // In workspace.html, find: <a href="#">📄 Documents & Specs</a>
+        // And change to: <a href="documents.html">📄 Documents & Specs</a>
+    </script>
+
+</body>
+</html>
