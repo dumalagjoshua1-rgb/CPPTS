@@ -13,8 +13,11 @@ class ProjectController extends Controller
         $user = Auth::user();
         $ownedProjects = $user->projects()->latest()->get();
         $memberProjects = $user->memberProjects()->latest()->get();
-        
+
         $projects = $ownedProjects->merge($memberProjects)->unique('id')->sortByDesc('created_at');
+
+        // Lazy-sync progress for dashboard accuracy
+        $projects->each->syncProgress();
 
         return view('dashboard', compact('projects'));
     }
@@ -22,16 +25,28 @@ class ProjectController extends Controller
     public function store(StoreProjectRequest $request) // Changed Request to StoreProjectRequest
     {
         $validated = $request->validated(); // Changed validation method
-        
+
         $project = Auth::user()->projects()->create($validated);
 
-        return response()->json($project, 201); // Changed return statement
+        // Automatically assign creator as Project Manager
+        $project->teamMembers()->create([
+            'user_id' => Auth::id(),
+            'role' => 'pm',
+            'status' => 'accepted',
+            'joined_at' => now(),
+        ]);
+
+        $project->syncProgress();
+
+        return response()->json($project, 201);
     }
 
     public function show(Project $project)
     {
         $this->authorize('view', $project);
-        
+
+        $project->syncProgress();
+
         // Redirect to the first workspace view (activity)
         return redirect()->route('workspace.activity', $project);
     }

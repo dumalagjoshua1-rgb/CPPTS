@@ -53,8 +53,35 @@ class Project extends Model
         return $this->hasMany(TeamMember::class);
     }
 
-    public function activityLogs()
+    public function syncProgress()
     {
-        return $this->hasMany(ActivityLog::class);
+        $tasks = $this->tasks()->get();
+        if ($tasks->isEmpty()) {
+            $this->update(['progress' => 0]);
+            return 0;
+        }
+
+        $totalBudget = (float) $this->budget;
+        $totalProgress = 0;
+
+        foreach ($tasks as $task) {
+            $weight = (float) $task->weight;
+
+            // Fix: If weight is 0 but amount exists and project has budget, recalculate weight
+            if ($weight <= 0 && $task->amount > 0 && $totalBudget > 0) {
+                $weight = ($task->amount / $totalBudget) * 100;
+                $task->update(['weight' => $weight]);
+            }
+
+            // If still 0 and no budget, fall back to equal weight for this specific calculation if needed?
+            // Actually, keep it as is. If weight is 0, it contributes nothing.
+
+            $totalProgress += ($task->progress / 100) * $weight;
+        }
+
+        $newProgress = min(100, (int) round($totalProgress));
+        $this->update(['progress' => $newProgress]);
+
+        return $newProgress;
     }
 }

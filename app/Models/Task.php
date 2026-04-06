@@ -22,8 +22,13 @@ class Task extends Model
         'qty',
         'unit',
         'amount',
+        'weight',
         'assigned_date',
         'progress',
+        'cumulative_accomplished_qty',
+        'cumulative_actual_amount',
+        'last_update_date',
+        'approved_by',
         'is_sticky_critical'
     ];
 
@@ -32,7 +37,11 @@ class Task extends Model
         'order' => 'integer',
         'qty' => 'decimal:2',
         'amount' => 'decimal:2',
+        'weight' => 'decimal:2',
+        'cumulative_accomplished_qty' => 'decimal:2',
+        'cumulative_actual_amount' => 'decimal:2',
         'assigned_date' => 'date',
+        'last_update_date' => 'date',
         'progress' => 'integer',
         'is_sticky_critical' => 'boolean'
     ];
@@ -50,5 +59,20 @@ class Task extends Model
     public function budgetTransactions()
     {
         return $this->hasMany(BudgetTransaction::class);
+    }
+
+    public function updates()
+    {
+        return $this->hasMany(TaskUpdate::class)->latest();
+    }
+
+    public function predecessors()
+    {
+        return $this->belongsToMany(Task::class, 'task_dependencies', 'task_id', 'depends_on_task_id');
+    }
+
+    public function dependencies()
+    {
+        return $this->belongsToMany(Task::class, 'task_dependencies', 'depends_on_task_id', 'task_id');
     }
 }

@@ -25,18 +25,18 @@ class ReportController extends Controller
 
         // 1. Budget KPI - Actual Cost vs Budget
         $totalProjectBudget = $project->budget ?: 0;
-        
+
         $expenseQuery = $project->budgetTransactions()->where('type', 'expense');
         if ($startDate) {
             $expenseQuery->where('date', '>=', $startDate->toDateString());
         }
-        
+
         $totalActualCost = $expenseQuery->sum('actual_amount');
         $budgetVariance = $totalProjectBudget - $totalActualCost;
 
         // 2. Task Stats for Distribution and Completion
         $taskQuery = $project->tasks();
-        
+
         $taskStats = (clone $taskQuery)
             ->selectRaw('status, count(*) as count')
             ->groupBy('status')
@@ -52,7 +52,7 @@ class ReportController extends Controller
         ];
 
         $totalTasks = array_sum($statusCounts);
-        
+
         // Completion rate based on the filtered range if applicable
         $completionQuery = (clone $taskQuery)->where('status', 'complete');
         if ($startDate) {
@@ -60,15 +60,29 @@ class ReportController extends Controller
         }
         $completedTasksInRange = $completionQuery->count();
         $overallCompletedTasks = $statusCounts['complete'];
-        
-        $progressPercentage = $totalTasks > 0 ? round(($overallCompletedTasks / $totalTasks) * 100) : 0;
 
-        // 3. Risks (Overdue and Critical)
+        // 3. Schedule KPI - Actual Progress vs Planned Progress
+        $actualProgress = $project->progress ?: 0;
+        $plannedProgress = 0;
+
+        $pStart = $project->start_date ? \Carbon\Carbon::parse($project->start_date) : null;
+        $pEnd = $project->end_date ? \Carbon\Carbon::parse($project->end_date) : null;
+        $now = now();
+
+        if ($pStart && $pEnd) {
+            $totalDays = max(1, $pStart->diffInDays($pEnd));
+            $elapsedDays = $pStart->isAfter($now) ? 0 : $pStart->diffInDays($now);
+            $plannedProgress = min(100, (int) round(($elapsedDays / $totalDays) * 100));
+        }
+
+        $scheduleVariance = $actualProgress - $plannedProgress;
+
+        // 4. Risks (Overdue and Critical)
         $overdueTasks = $project->tasks()
             ->where('status', '!=', 'complete')
             ->where('due_date', '<', now())
             ->count();
-            
+
         $stickyCritical = $project->tasks()
             ->where('is_sticky_critical', true)
             ->count();
@@ -76,7 +90,9 @@ class ReportController extends Controller
         return response()->json([
             'project_kpis' => [
                 'budget_variance' => $budgetVariance,
-                'schedule_variance' => $progressPercentage, 
+                'schedule_variance' => $scheduleVariance,
+                'actual_progress' => $actualProgress,
+                'planned_progress' => $plannedProgress,
                 'total_budget' => $totalProjectBudget,
                 'total_spent' => $totalActualCost,
                 'completed_in_range' => $completedTasksInRange

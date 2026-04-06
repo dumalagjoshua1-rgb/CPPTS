@@ -25,9 +25,11 @@ class UpdateTaskRequest extends FormRequest
             'qty' => 'nullable|numeric|min:0',
             'unit' => 'nullable|string|max:20',
             'amount' => 'nullable|numeric|min:0',
+            'weight' => 'nullable|numeric|min:0|max:100',
             'assigned_date' => 'nullable|date',
-            'progress' => 'nullable|integer|min:0|max:100',
-            'is_sticky_critical' => 'sometimes|boolean'
+            'is_sticky_critical' => 'sometimes|boolean',
+            'dependencies' => 'nullable|array',
+            'dependencies.*' => 'exists:tasks,id',
         ];
     }
 }

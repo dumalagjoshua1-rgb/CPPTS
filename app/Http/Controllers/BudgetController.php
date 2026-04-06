@@ -12,26 +12,35 @@ class BudgetController extends Controller
 {
     public function index(Project $project)
     {
-        $this->authorize('viewAny', [BudgetTransaction::class, $project]);
+        $this->authorize('view', $project);
 
-        $validTransactions = $project->budgetTransactions()->with('task')->latest()->get();
-        
-        $totalSpent = $validTransactions->where('type', 'expense')->sum('actual_amount');
-        
+        $tasks = $project->tasks()->get();
+
+        $totalProjectBudget = $project->budget;
+        $totalAllocated = $tasks->sum('amount');
+        $totalSpent = $tasks->sum('cumulative_actual_amount');
+
         return response()->json([
             'summary' => [
-                'total_budget' => $project->budget,
+                'total_project_budget' => $totalProjectBudget,
+                'total_allocated' => $totalAllocated,
                 'total_spent' => $totalSpent
             ],
-            'transactions' => $validTransactions,
-            'tasks' => $project->tasks()->select('id', 'item_no', 'description', 'amount')->get()
+            'tasks' => $tasks
         ]);
+    }
+
+    public function report(Project $project)
+    {
+        $this->authorize('view', $project);
+        $tasks = $project->tasks()->get();
+        return view('workspace.budget_report', compact('project', 'tasks'));
     }
 
     public function store(Request $request, Project $project)
     {
         $this->authorize('create', [BudgetTransaction::class, $project]);
-        
+
         $validated = $request->validate([
             'task_id' => 'nullable|exists:tasks,id',
             'date' => 'required|date',

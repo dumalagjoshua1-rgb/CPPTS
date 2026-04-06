@@ -15,6 +15,17 @@ class TeamController extends Controller
     public function index(Project $project)
     {
         $this->authorize('viewAny', [TeamMember::class, $project]);
+
+        // Ensure project owner is in the team as PM (for older projects)
+        if (!$project->teamMembers()->where('user_id', $project->user_id)->exists()) {
+            $project->teamMembers()->create([
+                'user_id' => $project->user_id,
+                'role' => 'pm',
+                'status' => 'accepted',
+                'joined_at' => $project->created_at
+            ]);
+        }
+
         $members = $project->teamMembers()->with('user')->get();
         return response()->json($members);
     }
@@ -22,7 +33,7 @@ class TeamController extends Controller
     public function store(Request $request, Project $project)
     {
         $this->authorize('create', [TeamMember::class, $project]);
-        
+
         $validated = $request->validate([
             'email' => 'required|email|exists:users,email',
             'role' => 'required|string'
@@ -78,7 +89,7 @@ class TeamController extends Controller
     public function update(Request $request, TeamMember $member)
     {
         $this->authorize('update', $member);
-        
+
         $validated = $request->validate([
             'role' => 'required|string|in:pm,engineer,contractor,client,viewer'
         ]);
@@ -93,10 +104,10 @@ class TeamController extends Controller
         \Illuminate\Support\Facades\Log::info('Attempting to remove member', ['id' => $member->id, 'project_id' => $member->project_id]);
         try {
             $this->authorize('delete', $member);
-            
+
             $user = $member->user;
             $projectName = $member->project->name;
-            
+
             $member->delete();
 
             // Send Removal Notification

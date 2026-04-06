@@ -2,6 +2,7 @@
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,12 +21,12 @@
             --primary-color: var(--brand-blue);
             --secondary-color: var(--brand-orange);
             --accent-color: var(--brand-orange);
-            
+
             --bg-color: #F4F7F6;
             --card-bg: var(--brand-white);
             --sidebar-bg: var(--brand-dark);
             --header-bg: var(--brand-blue);
-            
+
             --text-main: var(--brand-dark);
             --text-light: var(--brand-white);
             --text-muted: #666666;
@@ -35,7 +36,7 @@
             --warning-color: #f1c40f;
             --danger-color: #e74c3c;
             --progress-color: #9b59b6;
-            
+
             --font-family: 'Arial', sans-serif;
             --sidebar-width: 220px;
             --modal-backdrop: rgba(0, 0, 0, 0.5);
@@ -66,30 +67,58 @@
             font-weight: bold;
             transition: opacity 0.3s;
         }
-        .btn:hover { opacity: 0.9; transform: translateY(-1px); }
-        .btn-add { background-color: var(--success-color); color: white; }
-        .btn-secondary { background-color: #e0e0e0; color: var(--text-main); }
-        .btn-primary { background-color: var(--brand-orange); color: var(--brand-white); }
 
-        /* Form Elements */
-        input[type="text"], input[type="date"], input[type="email"], select, textarea {
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-add {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: #e0e0e0;
+            color: var(--text-main);
+        }
+
+        .btn-primary {
+            background-color: var(--brand-orange);
+            color: var(--brand-white);
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        input[type="number"],
+        input[type="date"],
+        select,
+        textarea {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
             border-radius: 4px;
             background-color: var(--brand-white);
             color: var(--text-main);
             font-size: 1rem;
             margin-top: 5px;
         }
-        select { appearance: none; }
-        textarea { resize: vertical; min-height: 80px; }
+
+        select {
+            appearance: none;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
 
         .top-bar {
             padding: 10px 30px;
             background-color: var(--header-bg);
             color: var(--brand-white);
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -143,7 +172,7 @@
             text-transform: uppercase;
             letter-spacing: 1.5px;
             font-weight: bold;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             padding-bottom: 10px;
         }
 
@@ -158,7 +187,8 @@
             font-size: 0.95rem;
         }
 
-        .sidebar a:hover, .sidebar .active {
+        .sidebar a:hover,
+        .sidebar .active {
             background-color: rgba(255, 255, 255, 0.15);
             color: var(--brand-white);
             border-left: 4px solid var(--brand-orange);
@@ -200,7 +230,7 @@
         }
 
         .status-filter {
-            padding:  5px 12px;
+            padding: 5px 12px;
             border-radius: 20px;
             cursor: pointer;
             transition: background-color 0.2s;
@@ -208,8 +238,16 @@
             color: var(--text-muted);
         }
 
-        .status-filter:hover { background-color: #f5f5f5; color: var(--text-main); }
-        .status-filter.all { background-color: var(--brand-blue); color: var(--brand-white); border-color: var(--brand-blue); }
+        .status-filter:hover {
+            background-color: #f5f5f5;
+            color: var(--text-main);
+        }
+
+        .status-filter.all {
+            background-color: var(--brand-blue);
+            color: var(--brand-white);
+            border-color: var(--brand-blue);
+        }
 
         /* Task Board Container */
         .task-board-container {
@@ -267,7 +305,7 @@
 
         .task-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
         /* Task Priority & Status Colors */
@@ -281,19 +319,51 @@
             color: white;
         }
 
-        .status-todo { background-color: #95a5a6; }
-        .status-progress { background-color: var(--brand-blue); }
-        .status-review { background-color: var(--warning-color); color: white; }
-        .status-complete { background-color: var(--success-color); }
-        
-        .priority-high { color: #e74c3c; font-weight: bold; }
-        .priority-low { color: #27ae60; }
-        .priority-medium { color: #f39c12; }
+        .status-todo {
+            background-color: #95a5a6;
+        }
 
-        #column-todo .task-card { border-left-color: #95a5a6; }
-        #column-progress .task-card { border-left-color: var(--brand-blue); }
-        #column-review .task-card { border-left-color: var(--warning-color); }
-        #column-complete .task-card { border-left-color: var(--success-color); }
+        .status-progress {
+            background-color: var(--brand-blue);
+        }
+
+        .status-review {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .status-complete {
+            background-color: var(--success-color);
+        }
+
+        .priority-high {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .priority-low {
+            color: #27ae60;
+        }
+
+        .priority-medium {
+            color: #f39c12;
+        }
+
+        #column-todo .task-card {
+            border-left-color: #95a5a6;
+        }
+
+        #column-progress .task-card {
+            border-left-color: var(--brand-blue);
+        }
+
+        #column-review .task-card {
+            border-left-color: var(--warning-color);
+        }
+
+        #column-complete .task-card {
+            border-left-color: var(--success-color);
+        }
 
         /* Modal Styles */
         .modal {
@@ -345,7 +415,9 @@
             transition: color 0.3s;
         }
 
-        .close-btn:hover { color: var(--danger-color); }
+        .close-btn:hover {
+            color: var(--danger-color);
+        }
 
         .modal-details p {
             margin-bottom: 12px;
@@ -378,12 +450,13 @@
             background: white;
             border: 1px solid #ddd;
             border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
             z-index: 1000;
             color: #333;
             max-height: 400px;
             overflow-y: auto;
         }
+
         .note-item {
             padding: 12px 15px;
             padding-right: 35px;
@@ -392,7 +465,11 @@
             transition: background 0.2s;
             white-space: normal;
         }
-        .note-item:hover { background: #f9f9f9; }
+
+        .note-item:hover {
+            background: #f9f9f9;
+        }
+
         .note-close {
             position: absolute;
             top: 10px;
@@ -403,7 +480,11 @@
             line-height: 1;
             transition: color 0.2s;
         }
-        .note-close:hover { color: var(--danger-color); }
+
+        .note-close:hover {
+            color: var(--danger-color);
+        }
+
         .note-badge {
             position: absolute;
             top: 0;
@@ -415,35 +496,60 @@
             border-radius: 10px;
             font-weight: bold;
         }
+
+        /* Anomaly Pulse Animation */
+        @keyframes anomaly-border-pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 6px rgba(231, 76, 60, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0);
+            }
+        }
+
+        .anomaly-pulse {
+            animation: anomaly-border-pulse 2s infinite;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
     </style>
 </head>
+
 <body>
 
     <div class="sidebar">
         <div style="margin-bottom: 8px;">👤 Hello, {{ Auth::user()->name }}</div>
         <a href="{{ route('dashboard') }}" title="Go to all projects">← Back</a>
         <hr style="border-color: var(--primary-color); margin: 15px 0;">
-        <a href="{{ route('workspace.activity', $project) }}" class="{{ request()->routeIs('workspace.activity') ? 'active' : '' }}">📝 Activity Board</a>
-        
+        <a href="{{ route('workspace.activity', $project) }}"
+            class="{{ request()->routeIs('workspace.activity') ? 'active' : '' }}">📝 Activity Board</a>
+
         @can('viewAny', [\App\Models\BudgetTransaction::class, $project])
-            <a href="{{ route('workspace.budget', $project) }}" class="{{ request()->routeIs('workspace.budget') ? 'active' : '' }}">💰 Budget & Costs</a>
+            <a href="{{ route('workspace.budget', $project) }}"
+                class="{{ request()->routeIs('workspace.budget') ? 'active' : '' }}">💰 Budget & Costs</a>
         @endcan
 
-        <a href="{{ route('workspace.documents', $project) }}" class="{{ request()->routeIs('workspace.documents') ? 'active' : '' }}">📄 Documents & Specs</a>
-        
+        <a href="{{ route('workspace.documents', $project) }}"
+            class="{{ request()->routeIs('workspace.documents') ? 'active' : '' }}">📄 Documents & Specs</a>
+
         @can('viewAny', [\App\Models\TeamMember::class, $project])
-            <a href="{{ route('workspace.teams', $project) }}" class="{{ request()->routeIs('workspace.teams') ? 'active' : '' }}">👥 Team & Access</a>
+            <a href="{{ route('workspace.teams', $project) }}"
+                class="{{ request()->routeIs('workspace.teams') ? 'active' : '' }}">👥 Team & Access</a>
         @endcan
 
-        <a href="{{ route('workspace.reports', $project) }}" class="{{ request()->routeIs('workspace.reports') ? 'active' : '' }}">📊 Reports & Analysis</a>
-        
+        <a href="{{ route('workspace.reports', $project) }}"
+            class="{{ request()->routeIs('workspace.reports') ? 'active' : '' }}">📊 Reports & Analysis</a>
+
         <hr style="border-color: var(--primary-color); margin: 15px 0;">
         <div style="padding: 10px 5px; font-size: 0.85rem; opacity: 0.8;">
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <a href="{{ route('logout') }}" 
-                   onclick="event.preventDefault(); this.closest('form').submit();"
-                   style="color: var(--danger-color); font-size: 0.9rem;">
+                <a href="{{ route('logout') }}" onclick="event.preventDefault(); this.closest('form').submit();"
+                    style="color: var(--danger-color); font-size: 0.9rem;">
                     🚪 Logout
                 </a>
             </form>
@@ -454,13 +560,33 @@
         <div class="top-bar">
             <div style="display: flex; align-items: center; gap: 15px;">
                 <button class="menu-toggle" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
-                <h1 class="project-title">{{ $project->name }} <span style="font-size: 1rem; opacity: 0.6;">/ {{ $header }}</span></h1>
+                <div style="display: flex; flex-direction: column; justify-content: center;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <h1 class="project-title" style="margin: 0; font-size: 1.25rem; line-height: 1.2;">
+                            {{ $project->name }}
+                        </h1>
+                        <span id="project-progress-container"
+                            style="font-size: 0.75rem; background: rgba(255,255,255,0.15); padding: 2px 10px; border-radius: 20px; vertical-align: middle; font-weight: normal; color: white;">
+                            Project Progress: <strong
+                                id="project-progress-value">{{ $project->progress ?: 0 }}%</strong>
+                        </span>
+                    </div>
+                    <div style="font-size: 0.85rem; opacity: 0.7; color: white;">
+                        {{ $header }}
+                    </div>
+                </div>
             </div>
-            <div class="view-controls" style="display: flex; align-items: center; gap: 15px;" x-data="notificationHandler()">
+            <div class="view-controls" style="display: flex; align-items: center; gap: 15px;"
+                x-data="notificationHandler()">
                 <div style="position: relative;">
-                    <button @click="open = !open" style="background: none; border: none; color: white; cursor: pointer; display: flex; align-items: center; padding: 5px; border-radius: 50%; transition: background 0.3s;" onmouseover="this.style.backgroundColor='rgba(255,255,255,0.1)'" onmouseout="this.style.backgroundColor='transparent'">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 20px; height: 20px;">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    <button @click="open = !open"
+                        style="background: none; border: none; color: white; cursor: pointer; display: flex; align-items: center; padding: 5px; border-radius: 50%; transition: background 0.3s;"
+                        onmouseover="this.style.backgroundColor='rgba(255,255,255,0.1)'"
+                        onmouseout="this.style.backgroundColor='transparent'">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            style="width: 20px; height: 20px;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                         </svg>
                         <template x-if="count > 0">
                             <span class="note-badge" x-text="count"></span>
@@ -469,35 +595,44 @@
 
                     <!-- Dropdown -->
                     <div x-show="open" @click.away="open = false" class="note-dropdown" style="display: none;">
-                        <div style="padding: 10px 15px; border-bottom: 1px solid #eee; font-weight: bold; font-size: 0.85rem; color: #333;">Notifications</div>
+                        <div
+                            style="padding: 10px 15px; border-bottom: 1px solid #eee; font-weight: bold; font-size: 0.85rem; color: #333;">
+                            Notifications</div>
                         <div style="max-height: 300px; overflow-y: auto;">
                             <template x-for="note in notifications" :key="note.id">
                                 <div class="note-item">
-                                    <span class="note-close" @click="markAsRead(note.id)" title="Remove notification">&times;</span>
-                                    <div style="font-size: 0.75rem; color: var(--brand-blue); font-weight: bold;" x-text="
+                                    <span class="note-close" @click="markAsRead(note.id)"
+                                        title="Remove notification">&times;</span>
+                                    <div style="font-size: 0.75rem; color: var(--brand-blue); font-weight: bold;"
+                                        x-text="
                                         note.data.type === 'assignment' ? 'Task Assigned' : 
                                         note.data.type === 'invitation' ? 'Project Invitation' : 
                                         note.data.type === 'removal' ? 'Project Access Revoked' : 
                                         'Priority Alert'
                                     "></div>
-                                    <div style="font-size: 0.8rem; font-weight: 600; margin: 2px 0; color: #333;" x-text="note.data.project_name"></div>
+                                    <div style="font-size: 0.8rem; font-weight: 600; margin: 2px 0; color: #333;"
+                                        x-text="note.data.project_name"></div>
                                     <div style="font-size: 0.75rem; color: #666;" x-text="note.data.message"></div>
-                                    
+
                                     <template x-if="note.data.type === 'invitation'">
-                                        <div style="margin-top: 10px;" x-data="{ localAccepted: note.data.accepted || false }">
+                                        <div style="margin-top: 10px;"
+                                            x-data="{ localAccepted: note.data.accepted || false }">
                                             <template x-if="localAccepted">
-                                                <div style="color: var(--success-color); font-weight: bold; font-size: 0.8rem; display: flex; align-items: center; gap: 5px;">
-                                                    <svg style="width: 14px; height: 14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                                <div
+                                                    style="color: var(--success-color); font-weight: bold; font-size: 0.8rem; display: flex; align-items: center; gap: 5px;">
+                                                    <svg style="width: 14px; height: 14px;" fill="none"
+                                                        viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2" d="M5 13l4 4L19 7" />
                                                     </svg>
                                                     Accepted & Joined
                                                 </div>
                                             </template>
                                             <template x-if="!localAccepted">
-                                                <a :href="note.data.actions.accept" 
-                                                   @click="localAccepted = true; $event.target.innerText = 'Joining...';" 
-                                                   class="btn btn-primary" 
-                                                   style="padding: 6px 15px; font-size: 0.8rem; text-decoration: none; display: inline-block; background-color: var(--brand-orange); color: white;">
+                                                <a :href="note.data.actions.accept"
+                                                    @click="localAccepted = true; $event.target.innerText = 'Joining...';"
+                                                    class="btn btn-primary"
+                                                    style="padding: 6px 15px; font-size: 0.8rem; text-decoration: none; display: inline-block; background-color: var(--brand-orange); color: white;">
                                                     Accept Invitation
                                                 </a>
                                             </template>
@@ -506,7 +641,9 @@
                                 </div>
                             </template>
                             <template x-if="notifications.length === 0">
-                                <div style="padding: 20px; text-align: center; color: #999; font-style: italic; font-size: 0.8rem;">No new notifications</div>
+                                <div
+                                    style="padding: 20px; text-align: center; color: #999; font-style: italic; font-size: 0.8rem;">
+                                    No new notifications</div>
                             </template>
                         </div>
                     </div>
@@ -552,7 +689,7 @@
     <script>
         function toggleSidebar() {
             document.body.classList.toggle('sidebar-collapsed');
-            
+
             // Optional: Save preference to localStorage
             const isCollapsed = document.body.classList.contains('sidebar-collapsed');
             localStorage.setItem('sidebar-collapsed', isCollapsed);
@@ -567,4 +704,5 @@
     </script>
 
 </body>
+
 </html>
