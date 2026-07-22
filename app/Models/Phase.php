@@ -1,0 +1,199 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Phase extends Model
+{
+    protected $fillable = [
+        'project_id',
+        'name',
+        'start_date',
+        'end_date',
+        'status',
+        'progress',
+        'is_locked',
+    ];
+
+    protected $casts = [
+        'start_date' => 'date',
+        'end_date' => 'date',
+        'is_locked' => 'boolean',
+    ];
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    public function tasks()
+    {
+        return $this->hasMany(Task::class);
+    }
+
+    public function users()
+    {
+        return $this->belongsToMany(User::class);
+    }
+
+    public function timelineExtensions()
+    {
+        return $this->hasMany(TimelineExtension::class);
+    }
+
+    public function syncProgress()
+    {
+        $tasks = $this->tasks()->get();
+        if ($tasks->isEmpty()) {
+            $this->update(['progress' => 0]);
+            return 0;
+        }
+
+        $totalBudget = $tasks->sum('amount');
+        $totalProgress = 0;
+        $totalTasks = $tasks->count();
+
+        foreach ($tasks as $task) {
+            $weight = (float) $task->weight;
+
+            if ($totalBudget > 0) {
+                $weight = ($task->amount / $totalBudget) * 100;
+            } else {
+                $weight = (1 / $totalTasks) * 100;
+            }
+
+            $totalProgress += ($task->progress / 100) * $weight;
+        }
+
+        $newProgress = min(100, (int) round($totalProgress));
+        $this->update(['progress' => $newProgress]);
+
+        return $newProgress;
+    }
+
+    public function getHasAnomalyAttribute()
+    {
+        return $this->tasks()->whereHas('updates', function ($query) {
+            $query->where('is_anomaly', true);
+        })->exists();
+    }
+
+    public function getLiquidatedDamagesAttribute()
+    {
+        if (!$this->end_date) {
+            return 0;
+        }
+
+        $dueDate = \Carbon\Carbon::parse($this->end_date)->startOfDay();
+        $comparisonDate = \Carbon\Carbon::now()->startOfDay();
+
+        // If completed or historical project, use the latest recorded update date as the "finish line"
+        if ($this->progress >= 100 || ($this->project && $this->project->is_historical)) {
+            $lastUpdateDate = $this->tasks()->max('last_update_date');
+            
+            if (!$lastUpdateDate) {
+                return 0;
+            }
+            
+            $comparisonDate = \Carbon\Carbon::parse($lastUpdateDate)->startOfDay();
+        }
+
+        if ($comparisonDate->gt($dueDate)) {
+            $daysLate = $comparisonDate->diffInDays($dueDate);
+            $phaseBudget = $this->tasks()->sum('amount');
+            // Formula: 1/10 of 1% (0.001) of the phase budget per day
+            $multiplier = 0.001;
+            return ($phaseBudget * $multiplier) * $daysLate;
+        }
+
+        return 0;
+    }
+
+    public function getPlannedProgressAttribute()
+    {
+        $now = \Carbon\Carbon::now()->startOfDay();
+
+        // If historical, use the latest recorded update date as the "reference now"
+        if ($this->project && $this->project->is_historical) {
+            $lastUpdateDate = $this->tasks()->max('last_update_date');
+            if ($lastUpdateDate) {
+                $now = \Carbon\Carbon::parse($lastUpdateDate)->startOfDay();
+            } else {
+                // If no updates yet, use start_date as reference so it doesn't show delayed
+                $now = $this->start_date ? \Carbon\Carbon::parse($this->start_date)->startOfDay() : $now;
+            }
+        }
+
+        $start = $this->start_date ? \Carbon\Carbon::parse($this->start_date)->startOfDay() : null;
+        $end = $this->end_date ? \Carbon\Carbon::parse($this->end_date)->endOfDay() : null;
+
+        if (!$start || !$end) {
+            return 0;
+        }
+
+        if ($now->lt($start)) {
+            return 0;
+        }
+
+        if ($now->gt($end)) {
+            return 100;
+        }
+
+        $totalDays = $start->diffInDays($end) ?: 1;
+        $elapsedDays = $start->diffInDays($now, false);
+
+        return min(100, max(0, (int) round(($elapsedDays / $totalDays) * 100)));
+    }
+
+    public function getScheduleStatusAttribute()
+    {
+        $now = \Carbon\Carbon::now()->startOfDay();
+        
+        // Compute the same reference date used by planned_progress
+        if ($this->project && $this->project->is_historical) {
+            $lastUpdateDate = $this->tasks()->max('last_update_date');
+            if ($lastUpdateDate) {
+                $now = \Carbon\Carbon::parse($lastUpdateDate)->startOfDay();
+            } else {
+                $now = $this->start_date ? \Carbon\Carbon::parse($this->start_date)->startOfDay() : $now;
+            }
+        }
+
+        $start = $this->start_date ? \Carbon\Carbon::parse($this->start_date)->startOfDay() : null;
+        $end = $this->end_date ? \Carbon\Carbon::parse($this->end_date)->startOfDay() : null;
+
+        if (!$start || !$end) {
+            if ($this->progress >= 100) {
+                return ['label' => 'Completed', 'color' => '#2ecc71', 'dot' => '🟢'];
+            }
+            return ['label' => 'On Track', 'color' => '#2ecc71', 'dot' => '🟢'];
+        }
+
+        if ($this->progress >= 100) {
+            // Check if it was delayed. Use the latest task update as completion date.
+            $lastTaskUpdate = $this->tasks()->max('last_update_date');
+            $completionDate = $lastTaskUpdate ? \Carbon\Carbon::parse($lastTaskUpdate)->startOfDay() : $now;
+            if ($completionDate->gt($end)) {
+                return ['label' => 'Completed (Delayed)', 'color' => '#e74c3c', 'dot' => '🔴'];
+            }
+            return ['label' => 'Completed', 'color' => '#2ecc71', 'dot' => '🟢'];
+        }
+
+        $planned = $this->planned_progress;
+        $actual = $this->progress;
+        $variance = $actual - $planned;
+
+        if ($this->end_date && $now->gt(\Carbon\Carbon::parse($this->end_date)) && $actual < 100) {
+            return ['label' => 'Delayed', 'color' => '#e74c3c', 'dot' => '🔴'];
+        }
+
+        if ($variance < -15) {
+            return ['label' => 'Delayed', 'color' => '#e74c3c', 'dot' => '🔴'];
+        } elseif ($variance < -2) {
+            return ['label' => 'At Risk', 'color' => '#f39c12', 'dot' => '🟡'];
+        }
+
+        return ['label' => 'On Track', 'color' => '#2ecc71', 'dot' => '🟢'];
+    }
+}

@@ -1,172 +1,77 @@
 <x-guest-layout>
-    <style>
-        /* Override guest layout styles with inline CSS matching welcome.blade.php theme */
-        :root {
-            --brand-blue: #0056A3;
-            --brand-orange: #FF8200;
-            --brand-white: #FFFFFF;
-            --brand-dark: #222222;
-            
-            --bg-gradient: linear-gradient(135deg, #0056A3 0%, #004481 100%);
-            --font-family: 'Arial', sans-serif;
-        }
-
-        body {
-            background: var(--bg-gradient) !important;
-            font-family: var(--font-family) !important;
-        }
-        
-        /* Make the outer wrapper transparent so body gradient shows */
-        .min-h-screen.bg-cppts-primary {
-            background-color: transparent !important;
-        }
-
-        /* Style the card container (from guest layout) */
-        .w-full.sm\:max-w-md.bg-cppts-secondary {
-            background-color: var(--brand-white) !important;
-            color: var(--brand-dark) !important;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2) !important;
-            border-radius: 16px !important;
-        }
-
-        .login-form {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .form-group {
-            text-align: left;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            font-size: 0.95rem;
-            color: var(--brand-dark) !important;
-        }
-
-        input[type="email"],
-        input[type="password"], 
-        input[type="text"] {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            background-color: #f8f9fa;
-            color: var(--brand-dark);
-            font-size: 1rem;
-            transition: all 0.3s ease;
-        }
-
-        input[type="email"]:focus,
-        input[type="password"]:focus,
-        input[type="text"]:focus {
-            border-color: var(--brand-blue);
-            outline: none;
-            background-color: #fff;
-            box-shadow: 0 0 0 3px rgba(0, 86, 163, 0.1);
-        }
-
-        .btn-submit {
-            padding: 14px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            background-color: var(--brand-blue);
-            color: var(--brand-white);
-            margin-top: 10px;
-            width: 100%;
-        }
-
-        .btn-submit:hover {
-            background-color: #004481;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 86, 163, 0.3);
-        }
-
-        .footer-links {
-            margin-top: 25px;
-            font-size: 0.9rem;
-            text-align: center;
-        }
-
-        .footer-links a {
-            color: var(--brand-orange);
-            text-decoration: none;
-            transition: color 0.3s ease;
-            font-weight: 500;
-        }
-
-        .footer-links a:hover {
-            color: #d96e00;
-            text-decoration: underline;
-        }
-
-        .separator {
-            margin: 0 10px;
-            color: #020202ff;
-        }
-
-        h2 {
-            font-size: 2rem;
-            margin-bottom: 30px;
-            color: var(--brand-blue);
-            font-weight: 700;
-            text-align: center;
-        }
-
-        .login-logo {
-            width: 110px;
-            height: auto;
-            margin: 0 auto;
-        }
-    </style>
-
-    <div>
-        <img src="{{ asset('img/logo.png') }}" alt="Logo" class="login-logo">
+    <div class="text-center mb-8">
+        <a href="/">
+            <img src="{{ asset('img/logo.png') }}" alt="CPPTS Logo" class="h-16 w-auto mx-auto drop-shadow-lg mb-6">
+        </a>
+        <h2 class="text-3xl font-bold text-white tracking-tight">Welcome back</h2>
+        <p class="text-blue-100/70 mt-2 font-medium">Please sign in to your account</p>
     </div>
-    
-    <h2>Login</h2>
 
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form class="login-form" method="POST" action="{{ route('login') }}">
+    <form method="POST" action="{{ route('login') }}" class="space-y-6">
         @csrf
 
         <!-- Email Address -->
-        <div class="form-group">
-            <label for="email">{{ __('Email Address') }}</label>
-            <input id="email" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="name@company.com" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div>
+            <label for="email" class="block text-sm font-semibold text-white/90 mb-2">{{ __('Email Address') }}</label>
+            <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus
+                autocomplete="username" placeholder="name@company.com"
+                class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 focus:bg-white/10 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/50 transition-all duration-300" />
+            <x-input-error :messages="$errors->get('email')" class="mt-2 text-red-400" />
         </div>
 
         <!-- Password -->
-        <div class="form-group">
-            <label for="password">{{ __('Password') }}</label>
-            <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="••••••••" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div x-data="{ show: false }">
+            <label for="password" class="block text-sm font-semibold text-white/90 mb-2">{{ __('Password') }}</label>
+            <div class="relative">
+                <input id="password" :type="show ? 'text' : 'password'" name="password" required autocomplete="current-password"
+                    placeholder="••••••••"
+                    class="w-full px-4 pr-12 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 focus:bg-white/10 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/50 transition-all duration-300" />
+                <button type="button" @click="show = !show" class="absolute inset-y-0 right-0 px-4 flex items-center text-gray-400 hover:text-white transition-colors">
+                    <svg x-show="!show" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    <svg x-show="show" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="display: none;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                    </svg>
+                </button>
+            </div>
+            <x-input-error :messages="$errors->get('password')" class="mt-2 text-red-400" />
         </div>
 
-        <!-- Remember Me -->
-        <div class="form-group" style="display: flex; align-items: center;">
-            <input id="remember_me" type="checkbox" name="remember" style="width: 13px; height: 13px; margin-right: 8px;">
-            <label for="remember_me" style="margin-bottom: 0;">{{ __('Remember me') }}</label>
+        <!-- Remember Me & Forgot Password -->
+        <div class="flex items-center justify-between">
+            <label for="remember_me" class="flex items-center cursor-pointer group">
+                <input id="remember_me" type="checkbox" name="remember"
+                    class="w-4 h-4 rounded border-white/20 bg-white/5 text-cppts-blue focus:ring-cppts-blue focus:ring-offset-0 transition-colors">
+                <span
+                    class="ml-2 text-sm text-blue-100/70 group-hover:text-white transition-colors">{{ __('Remember me') }}</span>
+            </label>
+
+            @if (Route::has('password.request'))
+                <a class="text-sm font-medium text-cppts-accent hover:text-orange-400 transition-colors"
+                    href="{{ route('password.request') }}">
+                    {{ __('Forgot Password?') }}
+                </a>
+            @endif
         </div>
 
-        <button type="submit" class="btn-submit">{{ __('Login') }}</button>
+        <div>
+            <button type="submit"
+                class="w-full relative flex items-center justify-center py-3.5 px-4 rounded-xl text-white font-bold bg-cppts-blue hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-transparent transition-all duration-300 shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:-translate-y-0.5">
+                {{ __('Log in') }}
+            </button>
+        </div>
     </form>
 
-    <div class="footer-links">
-        @if (Route::has('password.request'))
-            <a href="{{ route('password.request') }}">{{ __('Forgot Password?') }}</a>
-            <span class="separator">|</span>
+    <div class="mt-8 text-center text-sm text-blue-100/60">
+        Don't have an account?
+        @if (Route::has('register'))
+            <a href="{{ route('register') }}" class="font-semibold text-white hover:text-blue-200 transition-colors">Sign
+                up!</a>
         @endif
-        <a href="{{ url('/') }}">{{ __('Back to Home') }}</a>
     </div>
 </x-guest-layout>

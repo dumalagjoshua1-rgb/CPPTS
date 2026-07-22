@@ -44,6 +44,9 @@ class ProfileController extends Controller
     {
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
+            'delete_confirmation' => ['required', 'in:DELETE'],
+        ], [
+            'delete_confirmation.in' => 'You must type the word "DELETE" to confirm.'
         ]);
 
         $user = $request->user();

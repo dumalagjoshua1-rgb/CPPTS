@@ -31,13 +31,21 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Bob Client', 'password' => bcrypt('password')]
         );
 
-        // 2. Create Projects for Admin
-        $projects = \App\Models\Project::factory(3)->create(['user_id' => $admin->id]);
+        // 2. Create Workspace for Admin
+        $workspace = \App\Models\Workspace::create([
+            'user_id' => $admin->id,
+            'name' => 'Demo Engineering Office',
+            'type' => 'Municipal Engineering Office',
+            'location' => 'Demo City'
+        ]);
+
+        $workspace->teamMembers()->create(['user_id' => $engineer->id, 'role' => 'Admin', 'status' => 'accepted']);
+        $workspace->teamMembers()->create(['user_id' => $client->id, 'role' => 'Admin', 'status' => 'accepted']);
+
+        // 3. Create Projects for Admin
+        $projects = \App\Models\Project::factory(3)->create(['user_id' => $admin->id, 'workspace_id' => $workspace->id]);
 
         foreach ($projects as $project) {
-            // 3. Add Team Members
-            $project->teamMembers()->create(['user_id' => $engineer->id, 'role' => 'engineer']);
-            $project->teamMembers()->create(['user_id' => $client->id, 'role' => 'client']);
 
             // 4. Create Tasks
             \App\Models\Task::factory(10)->create([

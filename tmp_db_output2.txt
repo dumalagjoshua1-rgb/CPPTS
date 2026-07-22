@@ -1,0 +1,311 @@
+Pay Item: 100 (3)
+Description: Individual Removal of Trees
+Array
+(
+    [0] => 100 (3)
+    [1] => a1
+    [2] => Individual Removal of Trees
+    [3] => 150 - 300 mm dia.
+    [4] => 
+    [5] => Small
+    [6] => Each
+)
+
+-------------------
+Pay Item: 100 (3)
+Description: Individual Removal of Trees
+Array
+(
+    [0] => 100 (3)
+    [1] => a2
+    [2] => Individual Removal of Trees
+    [3] => 301 - 500 mm.dia
+    [4] => 
+    [5] => Small
+    [6] => Each
+)
+
+-------------------
+Pay Item: 100 (3)
+Description: Individual Removal of Trees
+Array
+(
+    [0] => 100 (3)
+    [1] => a3
+    [2] => Individual Removal of Trees
+    [3] => 501 - 750 mm.dia
+    [4] => 
+    [5] => Small
+    [6] => Each
+)
+
+-------------------
+Pay Item: 100 (3)
+Description: Individual Removal of Trees
+Array
+(
+    [0] => 100 (3)
+    [1] => a4
+    [2] => Individual Removal of Trees
+    [3] => 751 - 900 mm.dia
+    [4] => 
+    [5] => Small
+    [6] => Each
+)
+
+-------------------
+Pay Item: 100 (4)
+Description: Individual Removal of Trees
+Array
+(
+    [0] => 100 (4)
+    [1] => 
+    [2] => Individual Removal of Trees
+    [3] => above 900mm dia.
+    [4] => 
+    [5] => Large
+    [6] => Each
+)
+
+-------------------
+Pay Item: 101 (3)
+Description: Removal of Actual Structures/Obstruction
+Array
+(
+    [0] => 101 (3)
+    [1] => a1
+    [2] => Removal of Actual Structures/Obstruction
+    [3] => 0.15 m thick
+    [4] => 
+    [5] => PCCP (Reinforced)
+    [6] => Square Meter
+)
+
+-------------------
+Pay Item: 101 (3)
+Description: Removal of Actual Structures/Obstruction
+Array
+(
+    [0] => 101 (3)
+    [1] => a2
+    [2] => Removal of Actual Structures/Obstruction
+    [3] => 0.20 m thick
+    [4] => 
+    [5] => PCCP (Reinforced)
+    [6] => Square Meter
+)
+
+-------------------
+Pay Item: 101 (3)
+Description: Removal of Actual Structures/Obstruction
+Array
+(
+    [0] => 101 (3)
+    [1] => a3
+    [2] => Removal of Actual Structures/Obstruction
+    [3] => 0.23 m thick
+    [4] => 
+    [5] => PCCP (Reinforced)
+    [6] => Square Meter
+)
+
+-------------------
+Pay Item: 101 (3)
+Description: Removal of Actual Structures/Obstruction
+Array
+(
+    [0] => 101 (3)
+    [1] => a4
+    [2] => Removal of Actual Structures/Obstruction
+    [3] => 0.25 m thick
+    [4] => 
+    [5] => PCCP (Reinforced)
+    [6] => Square Meter
+)
+
+-------------------
+Pay Item: 101 (3)
+Description: Removal of Actual Structures/Obstruction
+Array
+(
+    [0] => 101 (3)
+    [1] => a5
+    [2] => Removal of Actual Structures/Obstruction
+    [3] => 0.28 m thick
+    [4] => 
+    [5] => PCCP (Reinforced)
+    [6] => Square Meter
+)
+
+-------------------
+Pay Item: 101 (3)
+Description: Removal of Actual Structures/Obstruction
+Array
+(
+    [0] => 101 (3)
+    [1] => a6
+    [2] => Removal of Actual Structures/Obstruction
+    [3] => 0.30 m thick
+    [4] => 
+    [5] => PCCP (Reinforced)
+    [6] => Square Meter
+)
+
+-------------------
+Found items with index 3: 11
+
+Pay Item: 101 (5)
+Description: Removal of Pipes other than Pipe Culverts
+Array
+(
+    [0] => 101 (5)
+    [1] => a1
+    [2] => Removal of Pipes other than Pipe Culverts
+    [3] => 50 mm dia.
+    [4] => PVC
+    [5] => 
+    [6] => Linear Meter
+)
+
+-------------------
+Pay Item: 101 (5)
+Description: Removal of Pipes other than Pipe Culverts
+Array
+(
+    [0] => 101 (5)
+    [1] => a2
+    [2] => Removal of Pipes other than Pipe Culverts
+    [3] => 75 mm dia.
+    [4] => PVC
+    [5] => 
+    [6] => Linear Meter
+)
+
+-------------------
+Pay Item: 101 (5)
+Description: Removal of Pipes other than Pipe Culverts
+Array
+(
+    [0] => 101 (5)
+    [1] => a3
+    [2] => Removal of Pipes other than Pipe Culverts
+    [3] => 100 mm dia.
+    [4] => PVC
+    [5] => 
+    [6] => Linear Meter
+)
+
+-------------------
+Pay Item: 101 (5)
+Description: Removal of Pipes other than Pipe Culverts
+Array
+(
+    [0] => 101 (5)
+    [1] => a4
+    [2] => Removal of Pipes other than Pipe Culverts
+    [3] => 150 mm dia.
+    [4] => PVC
+    [5] => 
+    [6] => Linear Meter
+)
+
+-------------------
+Pay Item: 101 (5)
+Description: Removal of Pipes other than Pipe Culverts
+Array
+(
+    [0] => 101 (5)
+    [1] => a5
+    [2] => Removal of Pipes other than Pipe Culverts
+    [3] => 200 mm dia.
+    [4] => PVC
+    [5] => 
+    [6] => Linear Meter
+)
+
+-------------------
+Pay Item: 101 (5)
+Description: Removal of Pipes other than Pipe Culverts
+Array
+(
+    [0] => 101 (5)
+    [1] => a6
+    [2] => Removal of Pipes other than Pipe Culverts
+    [3] => 250 mm dia.
+    [4] => PVC
+    [5] => 
+    [6] => Linear Meter
+)
+
+-------------------
+Pay Item: 101 (5)
+Description: Removal of Pipes other than Pipe Culverts
+Array
+(
+    [0] => 101 (5)
+    [1] => a7
+    [2] => Removal of Pipes other than Pipe Culverts
+    [3] => 300 mm dia.
+    [4] => PVC
+    [5] => 
+    [6] => Linear Meter
+)
+
+-------------------
+Pay Item: 101 (5)
+Description: Removal of Pipes other than Pipe Culverts
+Array
+(
+    [0] => 101 (5)
+    [1] => b1
+    [2] => Removal of Pipes other than Pipe Culverts
+    [3] => 150 mm dia.
+    [4] => Concrete
+    [5] => 
+    [6] => Linear Meter
+)
+
+-------------------
+Pay Item: 101 (5)
+Description: Removal of Pipes other than Pipe Culverts
+Array
+(
+    [0] => 101 (5)
+    [1] => b2
+    [2] => Removal of Pipes other than Pipe Culverts
+    [3] => 200 mm dia.
+    [4] => Concrete
+    [5] => 
+    [6] => Linear Meter
+)
+
+-------------------
+Pay Item: 101 (5)
+Description: Removal of Pipes other than Pipe Culverts
+Array
+(
+    [0] => 101 (5)
+    [1] => b3
+    [2] => Removal of Pipes other than Pipe Culverts
+    [3] => 250 mm dia.
+    [4] => Concrete
+    [5] => 
+    [6] => Linear Meter
+)
+
+-------------------
+Pay Item: 101 (5)
+Description: Removal of Pipes other than Pipe Culverts
+Array
+(
+    [0] => 101 (5)
+    [1] => b4
+    [2] => Removal of Pipes other than Pipe Culverts
+    [3] => 300 mm dia.
+    [4] => Concrete
+    [5] => 
+    [6] => Linear Meter
+)
+
+-------------------
+Found items with index 4: 11

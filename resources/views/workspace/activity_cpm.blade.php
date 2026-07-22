@@ -67,19 +67,19 @@
         }
 
         .legend {
-            margin-top: 40px;
-            padding: 20px;
+            padding: 15px;
             background: white;
             border: 1px solid #ddd;
             border-radius: 8px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            display: inline-block;
+            font-size: 11px;
+            max-width: 450px;
         }
 
         .legend-item {
             display: flex;
             align-items: center;
-            margin-bottom: 8px;
+            margin-bottom: 4px;
         }
 
         .color-box {
@@ -122,33 +122,57 @@
         </div>
     </div>
 
-    <div class="header">
-        <h1 style="margin: 0;">{{ $project->name }}</h1>
-        <h3 style="margin: 5px 0 0 0; opacity: 0.7;">Activity Network Diagram (PERT/CPM)</h3>
-        <p style="margin: 10px 0 0 0; font-size: 0.9rem;">Generated: {{ now()->format('M d, Y | h:i A') }}</p>
+    <div class="header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+            <h1 style="margin: 0;">{{ $project->name }}</h1>
+            <h3 style="margin: 5px 0 0 0; opacity: 0.7;">Activity Network Diagram (PERT/CPM)</h3>
+            <p style="margin: 10px 0 0 0; font-size: 0.85rem; color: #666;">Generated: {{ now()->format('M d, Y | h:i A') }}</p>
+        </div>
+        
+        <div class="legend">
+            <strong style="display: block; margin-bottom: 8px; border-bottom: 1px solid #eee; padding-bottom: 3px; font-size: 12px;">Node Format & Legend:</strong>
+            
+            <div style="display: flex; gap: 20px; align-items: flex-start;">
+                <!-- Format Explanation -->
+                <table class="cpm-node" style="width: 160px; font-size: 10px;">
+                    <tr><td colspan="3" class="title-cell" style="padding: 4px; font-size: 11px;">Activity Name</td></tr>
+                    <tr>
+                        <td rowspan="2" class="label-cell" style="width: 40px;">Dur</td>
+                        <td class="label-cell">ES</td>
+                        <td class="label-cell">EF</td>
+                    </tr>
+                    <tr>
+                        <td class="label-cell">LS</td>
+                        <td class="label-cell">LF</td>
+                    </tr>
+                    <tr>
+                        <td class="label-cell">Slack</td>
+                        <td colspan="2" class="val-cell">LS - ES</td>
+                    </tr>
+                </table>
+
+                <div style="flex: 1;">
+                    <div class="legend-item">
+                        <div class="color-box" style="width: 20px; height: 10px; border: 2px solid #e74c3c; background: #fdf2f2;"></div>
+                        <span><strong>Critical Path Activity</strong></span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="color-box" style="width: 20px; height: 3px; background: #e74c3c; border: none;"></div>
+                        <span><strong>Critical Relationship</strong></span>
+                    </div>
+                    <div class="legend-item" style="margin-top: 8px; font-size: 10px; color: #666; display: block; line-height: 1.2;">
+                        <div>ES: Early Start | EF: Early Finish</div>
+                        <div>LS: Late Start &nbsp;| LF: Late Finish</div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="mermaid">
         graph LR
         @foreach($tasks as $task)
-            T{{ $task->id }}["<table class='cpm-node'>
-                <tr>
-                    <td colspan='3' class='title-cell'>{{ $task->item_no ?: '#' }} {{ $task->title ?: $task->description }}</td>
-                </tr>
-                <tr>
-                    <td rowspan='2' class='val-cell' style='width:50px;'>{{ $task->duration }}<br/><small style='font-size:9px; font-weight:normal;'>Days</small></td>
-                    <td class='val-cell'>{{ $task->es }}</td>
-                    <td class='val-cell'>{{ $task->ef }}</td>
-                </tr>
-                <tr>
-                    <td class='val-cell'>{{ $task->ls }}</td>
-                    <td class='val-cell'>{{ $task->lf }}</td>
-                </tr>
-                <tr>
-                    <td class='label-cell'>Slack</td>
-                    <td colspan='2' class='val-cell'>{{ $task->slack }}</td>
-                </tr>
-            </table>"]
+            T{{ $task->id }}["<table class='cpm-node'><tr><td colspan='3' class='title-cell'>{{ $task->item_no ?: '#' }} {{ $task->title ?: $task->description }}</td></tr><tr><td rowspan='2' class='val-cell' style='width:50px;'>{{ $task->duration }}<br/><small style='font-size:9px; font-weight:normal;'>Days</small></td><td class='val-cell'>{{ $task->es }}</td><td class='val-cell'>{{ $task->ef }}</td></tr><tr><td class='val-cell'>{{ $task->ls }}</td><td class='val-cell'>{{ $task->lf }}</td></tr><tr><td class='label-cell'>Slack</td><td colspan='2' class='val-cell'>{{ $task->slack }}</td></tr></table>"]
             @if($task->is_critical)
                 class T{{ $task->id }} critical-node
             @endif
@@ -170,44 +194,7 @@
         @endforeach
     </div>
 
-    <div class="legend">
-        <strong style="display: block; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px;">Node Format & Legend:</strong>
-        
-        <div style="display: flex; gap: 30px; align-items: flex-start;">
-            <!-- Format Explanation -->
-            <table class="cpm-node" style="width: 200px;">
-                <tr><td colspan="3" class="title-cell">Activity Name</td></tr>
-                <tr>
-                    <td rowspan="2" class="label-cell">Duration</td>
-                    <td class="label-cell">ES</td>
-                    <td class="label-cell">EF</td>
-                </tr>
-                <tr>
-                    <td class="label-cell">LS</td>
-                    <td class="label-cell">LF</td>
-                </tr>
-                <tr>
-                    <td class="label-cell">Slack</td>
-                    <td colspan="2" class="val-cell">LS - ES</td>
-                </tr>
-            </table>
 
-            <div style="flex: 1;">
-                <div class="legend-item">
-                    <div class="color-box" style="border: 2px solid #e74c3c; background: #fdf2f2;"></div>
-                    <span><strong>Critical Path Activity</strong> (Zero Slack)</span>
-                </div>
-                <div class="legend-item">
-                    <div class="color-box" style="background: #e74c3c; height: 3px; border: none;"></div>
-                    <span><strong>Critical Relationship</strong></span>
-                </div>
-                <div class="legend-item" style="margin-top: 15px; font-size: 0.85rem; color: #666; display: block;">
-                    <div>ES: Early Start | EF: Early Finish</div>
-                    <div>LS: Late Start &nbsp;| LF: Late Finish</div>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <script>
         mermaid.initialize({

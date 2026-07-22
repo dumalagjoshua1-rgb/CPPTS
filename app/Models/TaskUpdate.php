@@ -16,17 +16,21 @@ class TaskUpdate extends Model
         'actual_amount',
         'progress_added_percent',
         'proof_image_path',
+        'proof_images',
         'remarks',
         'is_anomaly',
-        'anomaly_score'
+        'anomaly_score',
+        'anomaly_metrics'
     ];
 
     protected $casts = [
         'accomplished_qty' => 'decimal:2',
         'actual_amount' => 'decimal:2',
         'progress_added_percent' => 'decimal:2',
+        'proof_images' => 'json',
         'is_anomaly' => 'boolean',
-        'anomaly_score' => 'float'
+        'anomaly_score' => 'float',
+        'anomaly_metrics' => 'json'
     ];
 
     public function task()

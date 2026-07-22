@@ -14,16 +14,34 @@ class DocumentController extends Controller
     public function index(Project $project)
     {
         $this->authorize('view', $project);
-        return response()->json($project->documents()->get());
+        return response()->json([
+            'documents' => $project->documents()->get(),
+            'folderSettings' => $project->folderSettings()->get()
+        ]);
     }
 
     public function store(Request $request, Project $project)
     {
         $this->authorize('view', $project); // Members can upload
+        if ($project->status === 'archived') {
+            return response()->json(['message' => 'Workspace is archived. Modifications are disabled.'], 403);
+        }
+
         $request->validate([
             'file' => 'required|file|max:10240', // 10MB max
             'folder' => 'nullable|string|max:255',
         ]);
+
+        if ($request->folder) {
+            $isLocked = $project->folderSettings()
+                ->where('folder_name', $request->folder)
+                ->where('is_locked', true)
+                ->exists();
+            
+            if ($isLocked) {
+                return response()->json(['message' => 'This folder is locked. Uploads are disabled.'], 403);
+            }
+        }
 
         $file = $request->file('file');
         $path = $file->store('documents/' . $project->id);
@@ -43,6 +61,18 @@ class DocumentController extends Controller
     public function download(Document $document)
     {
         $this->authorize('view', $document->project);
+
+        if ($document->folder) {
+            $isLocked = $document->project->folderSettings()
+                ->where('folder_name', $document->folder)
+                ->where('is_locked', true)
+                ->exists();
+            
+            if ($isLocked) {
+                abort(403, 'This folder is locked. Downloads are disabled.');
+            }
+        }
+
         return Storage::download($document->file_path, $document->name);
     }
 
@@ -66,6 +96,14 @@ class DocumentController extends Controller
         $zip = new ZipArchive;
         if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === TRUE) {
             foreach ($documents as $doc) {
+                if ($doc->folder) {
+                    $isLocked = $project->folderSettings()
+                        ->where('folder_name', $doc->folder)
+                        ->where('is_locked', true)
+                        ->exists();
+                    if ($isLocked) continue;
+                }
+
                 if (Storage::exists($doc->file_path)) {
                     $zip->addFromString($doc->name, Storage::get($doc->file_path));
                 }
@@ -79,8 +117,39 @@ class DocumentController extends Controller
     public function destroy(Document $document)
     {
         $this->authorize('view', $document->project); // Members can delete for now
+        if ($document->project->status === 'archived') {
+            abort(403, 'Workspace is archived. Modifications are disabled.');
+        }
+
+        if ($document->folder) {
+            $isLocked = $document->project->folderSettings()
+                ->where('folder_name', $document->folder)
+                ->where('is_locked', true)
+                ->exists();
+            if ($isLocked) {
+                abort(403, 'This folder is locked. Deletion is disabled.');
+            }
+        }
+
         Storage::delete($document->file_path);
         $document->delete();
         return response()->json(['message' => 'Deleted']); // Changed message
+    }
+
+    public function toggleFolderLock(Request $request, Project $project)
+    {
+        $this->authorize('view', $project); // You might want to restrict this to admins
+        
+        $request->validate([
+            'folder' => 'required|string',
+            'lock' => 'required|boolean'
+        ]);
+
+        $project->folderSettings()->updateOrCreate(
+            ['folder_name' => $request->folder],
+            ['is_locked' => $request->lock]
+        );
+
+        return response()->json(['message' => $request->lock ? 'Folder locked' : 'Folder unlocked']);
     }
 }

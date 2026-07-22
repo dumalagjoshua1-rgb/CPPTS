@@ -12,13 +12,27 @@ use Illuminate\Support\Facades\Auth;
 
 use App\Notifications\TaskAssigned;
 use App\Models\BudgetTransaction;
+use App\Models\TaskUpdate;
 
 class TaskController extends Controller
 {
     public function index(Project $project)
     {
         $this->authorize('view', $project); // Project view access is enough to see tasks
-        return response()->json($project->tasks()->with(['assignedUser', 'predecessors', 'updates'])->orderBy('order')->get());
+
+        // Load tasks and phases
+        $query = $project->tasks()->with(['assignedUser', 'predecessors', 'updates.user', 'phase', 'editRequests.user', 'remarks.user'])->orderBy('order');
+        if (request()->has('phase_id')) {
+            $query->where('phase_id', request()->phase_id);
+        }
+        $tasks = $query->get()->each->append(['has_pending_edit', 'schedule_status']);
+
+        $phases = $project->phases()->orderBy('start_date')->get()->each->append(['schedule_status', 'planned_progress']);
+
+        return response()->json([
+            'tasks' => $tasks,
+            'phases' => $phases
+        ]);
     }
 
     public function store(StoreTaskRequest $request, Project $project)
@@ -31,13 +45,8 @@ class TaskController extends Controller
             $data['title'] = $data['description'];
         }
 
-        // Automatic Weight Calculation
-        if (isset($data['amount'])) {
-            $budget = $project->budget > 0 ? $project->budget : 1; // Avoid div by zero
-            $data['weight'] = ($data['amount'] / $budget) * 100;
-        } else {
-            $data['weight'] = 0;
-        }
+        // Weight will be automatically recalculated by syncProgress()
+        $data['weight'] = 0;
 
         $task = $project->tasks()->create($data);
 
@@ -51,8 +60,10 @@ class TaskController extends Controller
                 $user->notify(new TaskAssigned($task));
             }
         }
-
-        $this->syncProjectProgress($project);
+        if ($task->phase) {
+            $task->phase->syncProgress();
+        }
+        $project->syncProgress();
 
         return response()->json($task, 201);
     }
@@ -69,14 +80,52 @@ class TaskController extends Controller
             $data['title'] = $data['description'];
         }
 
-        // Automatic Weight Calculation
-        if (isset($data['amount'])) {
-            $project = $task->project;
-            $budget = $project->budget > 0 ? $project->budget : 1;
-            $data['weight'] = ($data['amount'] / $budget) * 100;
+        // Weight will be automatically recalculated by syncProgress()
+        // No need to manually calculate here.
+
+        // Handle manual override of cumulative_accomplished_qty to automatically update progress
+        if (isset($data['cumulative_accomplished_qty'])) {
+            $qty = (isset($data['qty']) ? $data['qty'] : $task->qty) ?: 1;
+            $progressPercent = ($data['cumulative_accomplished_qty'] / $qty) * 100;
+            $data['progress'] = (int) min(100, max(0, $progressPercent));
+            
+            // Adjust the cumulative actual amount proportionally if not explicitly provided
+            if (isset($data['amount'])) {
+                $data['cumulative_actual_amount'] = ($data['progress'] / 100) * $data['amount'];
+            } else {
+                $data['cumulative_actual_amount'] = ($data['progress'] / 100) * $task->amount;
+            }
+
+            // Adjust status automatically based on progress logic if not strictly forced by user
+            if ($data['progress'] >= 100) {
+                $data['status'] = 'complete'; // Or 'review' depending on workflow, sticking to complete/review logic.
+            } elseif ($data['progress'] > 0 && (!isset($data['status']) || $data['status'] === 'todo')) {
+                $data['status'] = 'in_progress';
+            }
+        } else {
+            // Prevent attempting to update to null if it shouldn't be overridden
+            unset($data['cumulative_accomplished_qty']);
         }
 
         $task->update($data);
+
+        // If the user manually edited the quantity or amount downward, check permissions
+        if (isset($data['qty']) && $data['qty'] < $task->qty) {
+            // Check if user is Admin or Owner (Governance can override)
+            $isOwner = $task->project->workspace && $task->project->workspace->user_id === auth()->id();
+            $membership = $task->project->workspace ? $task->project->workspace->teamMembers()->where('user_id', auth()->id())->first() : null;
+            $isAdmin = $membership && $membership->role === 'Admin';
+            
+            if (!$isAdmin && !$isOwner) {
+                abort(403, 'You do not have permission to lower the quantity of an activity. Please contact the Project Manager.');
+            } else {
+                // Add an approval remark to history
+                $task->remarks()->create([
+                    'user_id' => auth()->id(),
+                    'remark' => "Admin Override: Activity quantity reduced from {$task->qty} to {$data['qty']}."
+                ]);
+            }
+        }
 
         if ($request->has('dependencies')) {
             $task->predecessors()->sync($request->dependencies);
@@ -88,8 +137,12 @@ class TaskController extends Controller
                 $user->notify(new TaskAssigned($task));
             }
         }
+        if ($task->phase) {
+            $task->phase->syncProgress();
+        }
+        $task->project->syncProgress();
 
-        $this->syncProjectProgress($task->project);
+        $task->load(['assignedUser', 'predecessors', 'updates.user', 'phase', 'editRequests.user'])->append('has_pending_edit');
 
         return response()->json($task);
     }
@@ -98,8 +151,15 @@ class TaskController extends Controller
     {
         $this->authorize('delete', $task);
         $project = $task->project;
+        $phase = $task->phase;
+
         $task->delete();
-        $this->syncProjectProgress($project);
+
+        if ($phase) {
+            $phase->syncProgress();
+        }
+        $project->syncProgress();
+
         return response()->json(['message' => 'Task deleted']);
     }
 
@@ -122,7 +182,7 @@ class TaskController extends Controller
 
         if (!empty($request->tasks)) {
             $project = Task::find($request->tasks[0]['id'])->project;
-            $this->syncProjectProgress($project);
+            $project->syncProgress();
         }
 
         return response()->json(['message' => 'Tasks reordered']);
@@ -130,22 +190,64 @@ class TaskController extends Controller
 
     public function updateProgress(Request $request, Task $task)
     {
-        $this->authorize('update', $task);
+        $this->authorize('updateProgress', $task);
 
         $validated = $request->validate([
-            'accomplished_qty' => 'required|numeric|min:0',
-            'actual_amount' => 'required|numeric|min:0',
-            'proof_image' => 'nullable|image|max:10240', // 10MB max
-            'remarks' => 'nullable|string'
+            'accomplished_qty' => 'required|numeric',
+            'actual_amount' => 'required|numeric|min:0.01', // Must be greater than 0
+            'proof_image.*' => 'nullable|image|max:10240', // Validate each image
+            'remarks' => 'nullable|string',
+            'update_date' => 'nullable|date'
+        ], [
+            'actual_amount.min' => 'Actual amount must be greater than 0.'
         ]);
+
+        $updateDate = now();
+        if ($task->project->is_historical && $request->filled('update_date')) {
+            $pickedDate = \Carbon\Carbon::parse($request->update_date);
+            
+            // Check if date is earlier than project start date
+            if ($task->project->start_date && $pickedDate->isBefore(\Carbon\Carbon::parse($task->project->start_date))) {
+                return response()->json([
+                    'message' => 'Update date cannot be earlier than the project start date (' . \Carbon\Carbon::parse($task->project->start_date)->format('M d, Y') . ').'
+                ], 422);
+            }
+
+            // Check if date is in the future
+            if ($pickedDate->isFuture()) {
+                return response()->json([
+                    'message' => 'Update date cannot be in the future.'
+                ], 422);
+            }
+
+            $updateDate = $pickedDate->setTime(12, 0, 0);
+        }
 
         $accomplishedQty = $validated['accomplished_qty'];
         $actualAmount = $validated['actual_amount'];
-        $path = null;
+        $proofImages = [];
 
         if ($request->hasFile('proof_image')) {
-            $path = $request->file('proof_image')->store('proofs', 'public');
+            foreach ($request->file('proof_image') as $file) {
+                $proofImages[] = $file->store('proofs', 'public');
+            }
         }
+
+        // --- REVERSE PROGRESS (NEGATIVE PROGRESS) APPROVAL START ---
+        // If they are adding negative progress or effectively lowering it
+        if ($accomplishedQty < 0) {
+            $isOwner = $task->project->workspace && $task->project->workspace->user_id === auth()->id();
+            $membership = $task->project->workspace ? $task->project->workspace->teamMembers()->where('user_id', auth()->id())->first() : null;
+            $isAdmin = $membership && $membership->role === 'Admin';
+            
+            if (!$isAdmin && !$isOwner) {
+                abort(403, 'You do not have permission to deduct progress from an activity. Please contact the Project Manager.');
+            } else {
+                // If they are an admin, allow it, but attach an automatic remark noting the admin override
+                $validated['remarks'] = "Admin Override (Progress Deduction): " . ($validated['remarks'] ?? 'No reason provided.');
+            }
+        }
+        // --- END REVERSE PROGRESS ---
 
         // Calculate new cumulative values
         $oldProgress = $task->progress;
@@ -155,6 +257,21 @@ class TaskController extends Controller
         // Calculate Progress % (0-100)
         // Prevent division by zero
         $qty = $task->qty > 0 ? $task->qty : 1;
+
+        // --- QUANTITY LIMIT CHECK ---
+        if ($newCumulativeQty > $qty) {
+            $project = $task->project;
+            $membership = $project->teamMembers()->where('user_id', auth()->id())->first();
+            $role = $membership ? $membership->role : '';
+            
+            if ($role !== 'Admin' && $project->user_id !== auth()->id()) {
+                return response()->json([
+                    'message' => "Update failed: Cumulative quantity ({$newCumulativeQty}) would exceed activity total quantity ({$qty})."
+                ], 422);
+            }
+        }
+        // --- END QUANTITY LIMIT CHECK ---
+
         $progressPercent = ($newCumulativeQty / $qty) * 100;
         $progressPercent = min(100, max(0, $progressPercent)); // Clamp between 0-100
 
@@ -173,25 +290,39 @@ class TaskController extends Controller
             }
         }
 
-        // Update Task
         $task->update([
             'cumulative_accomplished_qty' => $newCumulativeQty,
             'cumulative_actual_amount' => $newCumulativeAmount,
             'progress' => (int) $progressPercent,
             'status' => $newStatus,
-            'last_update_date' => now()
+            'last_update_date' => $updateDate
         ]);
 
-        // Sync Overall Project Progress
+        if ($task->project->is_historical && $request->filled('update_date')) {
+            // Need to bypass Laravel's automatic updated_at which overrides to now()
+            $task->timestamps = false;
+            $task->updated_at = $updateDate;
+            $task->save();
+        }
+
+        // Sync Progress
+        if ($task->phase) {
+            $task->phase->syncProgress();
+            if (!$task->phase->is_locked) {
+                $task->phase->update(['is_locked' => true]);
+            }
+        }
         $task->project->syncProgress();
 
         // --- AI ANOMALY DETECTION ---
         $isAnomaly = false;
         $anomalyScore = 0.0;
+        $anomalyType = 'AI Detected Anomaly';
+        $anomalyExplanation = 'Unusual data pattern detected by the ML model.';
 
         try {
             // Calculate features for ML
-            $now = \Carbon\Carbon::now();
+            $now = $updateDate->copy();
             $start = $task->assigned_date ? \Carbon\Carbon::parse($task->assigned_date) : $now->subDays(1);
             $due = $task->due_date ? \Carbon\Carbon::parse($task->due_date) : $now->addDays(7);
 
@@ -211,36 +342,93 @@ class TaskController extends Controller
 
             // --- LAYER 1: RULE-BASED DETECTION (PHP) ---
 
+            // Apply a frequency multiplier to expected minimum productivity limits
+            $updateFreq = $task->project->update_frequency ?? 'weekly';
+            $freqMultiplier = 1.0;
+            if ($updateFreq === 'daily')
+                $freqMultiplier = 0.5; // Expected variance should be tight/strict
+            if ($updateFreq === 'weekly')
+                $freqMultiplier = 1.0; // Standard threshold
+            if ($updateFreq === 'biweekly')
+                $freqMultiplier = 1.5; // Wider expected threshold
+            if ($updateFreq === 'monthly')
+                $freqMultiplier = 2.0; // Very wide expected threshold
+
             // 1. Massive single jump on a multi-day task
-            // If the task is expected to take several days, a massive single jump is suspicious.
-            // However, 1-2 day tasks are expected to be completed in tight windows, so we don't flag them here.
-            if ($progressAdded > 70 && $totalDays > 2) {
+            if ($progressAdded > (70 * $freqMultiplier) && $totalDays > 2) {
                 $isAnomaly = true;
                 $anomalyScore = -0.5;
+                $anomalyType = 'Erroneous Progress Reporting / Data Input Discontinuity';
+                $anomalyExplanation = 'A massive amount of progress (>70%) was added in a single update for a multi-day task.';
             }
 
             // 2. Suspiciously fast overall completion (e.g. hitting 50%+ on day 1 of a multi-day task)
-            if ($elapsedDays <= 1 && $progressPercent >= 50 && $totalDays > 3) {
+            if ($elapsedDays <= 1 && $progressPercent >= (50 * $freqMultiplier) && $totalDays > 3) {
                 $isAnomaly = true;
                 $anomalyScore = -0.7;
+                $anomalyType = 'Non-Conforming Reporting / Baseline Schedule Deviation';
+                $anomalyExplanation = 'More than 50% completion claimed on the very first day of a multi-day schedule.';
             }
 
             // 3. Significantly ahead of schedule (over 40% ahead of expected progress)
-            if (($progressPercent - $plannedProgress) > 40) {
+            // Bypass for tasks with duration <= 2 days, as planned progress is volatile for short tasks.
+            // Bypass for historical projects as data entry timing is not a real-time suspicion factor.
+            if ($totalDays > 2 && !$task->project->is_historical && ($progressPercent - $plannedProgress) > (40 * $freqMultiplier)) {
                 $isAnomaly = true;
                 $anomalyScore = -0.4;
+                $anomalyType = 'Aggressive Schedule Variance (Positive Variance)';
+                $anomalyExplanation = 'Progress reported is more than 40% ahead of the mathematically planned schedule line.';
             }
 
-            // 4. Massive overspending
-            if ($task->amount > 0 && $ac > ($task->amount * 1.2)) {
+            // 4. Massive overspending (Multiplier scaling concept applied to the CV threshold)
+            if ($task->amount > 0 && $ac > ($task->amount * (1.1 + (0.1 / $freqMultiplier)))) {
                 $isAnomaly = true;
                 $anomalyScore = -0.6;
+                $anomalyType = 'Cost Overrun / Budgetary Non-Compliance';
+                $anomalyExplanation = 'Actual costs drastically exceeded the planned budget for this activity.';
             }
 
             // 5. Extremely poor productivity (burn money without progress)
-            if ($prodRatio < 0.3 && $plannedProgress > 20) {
+            if ($prodRatio < (0.3 / $freqMultiplier) && $plannedProgress > 20) {
                 $isAnomaly = true;
                 $anomalyScore = -0.4;
+                $anomalyType = 'Low Cost Performance Index (CPI) Efficiency';
+                $anomalyExplanation = 'Substantial cost was incurred with unusually low physical progress reported.';
+            }
+
+            // 6. Extremely Late Update
+            // If the update is occurring 30+ days after the supposed due date
+            // Bypass for historical projects as bulk-uploading past data is a normal use case.
+            $daysLate = $due->isBefore($now) ? $due->diffInDays($now) : 0;
+            if (!$task->project->is_historical && $daysLate > 30) {
+                $isAnomaly = true;
+                $anomalyScore = -0.6;
+                $anomalyType = 'Reporting Delinquency / Data Lag';
+                $anomalyExplanation = 'This progress is being recorded more than 30 days after the scheduled due date.';
+            }
+
+            // 7. Micro-Update Spamming
+            // Check if there are more than 4 updates today specifically for this task, each with very low progress (< 3%)
+            if ($progressAdded < 3 && $progressAdded > 0) {
+                $updatesTodayCount = \App\Models\TaskUpdate::where('task_id', $task->id)
+                    ->whereDate('created_at', $now->toDateString())
+                    ->count();
+
+                if ($updatesTodayCount > 4) {
+                    $isAnomaly = true;
+                    $anomalyScore = -0.4;
+                    $anomalyType = 'Excessive Reporting Frequency / Granular Inconsistency';
+                    $anomalyExplanation = 'Multiple tiny progress updates (<3%) submitted in rapid succession on the same day.';
+                }
+            }
+
+            // 8. Dead Task Resurrection
+            // Task has been sitting at 0% for over 90% of its duration, and suddenly gets an update near the end
+            if ($oldProgress == 0 && $elapsedDays >= ($totalDays * 0.9) && $totalDays > 5 && $progressAdded > 0) {
+                $isAnomaly = true;
+                $anomalyScore = -0.5;
+                $anomalyType = 'Late Start / Stalled Activity Variance';
+                $anomalyExplanation = 'Task had zero progress for 90% of its schedule and suddenly received an update right before the deadline.';
             }
 
             // --- LAYER 2: ML MODEL (PYTHON) ---
@@ -271,6 +459,10 @@ class TaskController extends Controller
                     if ($output['is_anomaly']) {
                         $isAnomaly = true;
                         $anomalyScore = $output['anomaly_score'];
+                        if ($anomalyType === 'AI Detected Anomaly') {
+                            $anomalyType = 'Unusual Data Pattern Detected';
+                            $anomalyExplanation = 'The Machine Learning model flagged this update based on historical irregularities in schedule, productivity, and cost variance metrics.';
+                        }
                     }
                 }
             } else {
@@ -282,28 +474,60 @@ class TaskController extends Controller
         // --- END AI ANOMALY DETECTION ---
 
         // Record Update History
-        $update = $task->updates()->create([
+        $update = new \App\Models\TaskUpdate([
             'user_id' => auth()->id(),
+            'task_id' => $task->id,
             'accomplished_qty' => $accomplishedQty,
             'actual_amount' => $actualAmount,
             'progress_added_percent' => ($accomplishedQty / $qty) * 100,
-            'proof_image_path' => $path,
+            'proof_image_path' => $proofImages[0] ?? null,
+            'proof_images' => $proofImages,
             'remarks' => $validated['remarks'] ?? null,
             'is_anomaly' => $isAnomaly,
-            'anomaly_score' => $anomalyScore
+            'anomaly_score' => $anomalyScore,
+            'anomaly_metrics' => $isAnomaly ? [
+                'type' => $anomalyType,
+                'explanation' => $anomalyExplanation
+            ] : null
         ]);
 
+        if ($task->project->is_historical && $request->filled('update_date')) {
+            $update->timestamps = false;
+            $update->created_at = $updateDate;
+            $update->updated_at = $updateDate;
+        }
+        $update->save();
+
+        if ($isAnomaly) {
+            $owner = $task->project->owner;
+            if ($owner) {
+                $owner->notify(new \App\Notifications\TaskAnomaly($task, $update, $anomalyType));
+            }
+            if ($task->assignedUser && $task->assignedUser->id !== ($owner->id ?? 0)) {
+                $task->assignedUser->notify(new \App\Notifications\TaskAnomaly($task, $update, $anomalyType));
+            }
+        }
+
         // --- BUDGET INTEGRATION ---
-        BudgetTransaction::create([
+        $budgetTx = new BudgetTransaction([
             'project_id' => $task->project_id,
             'task_id' => $task->id,
+            'task_update_id' => $update->id, // Link to the specific update
             'category' => 'Activity Execution',
             'budgeted_amount' => $task->amount,
             'actual_amount' => $actualAmount,
             'description' => "Update: " . ($validated['remarks'] ?? $task->title),
-            'date' => now(),
+            'date' => $updateDate,
             'type' => 'expense'
         ]);
+
+
+        if ($task->project->is_historical && $request->filled('update_date')) {
+            $budgetTx->timestamps = false;
+            $budgetTx->created_at = $updateDate;
+            $budgetTx->updated_at = $updateDate;
+        }
+        $budgetTx->save();
         // --- END BUDGET INTEGRATION ---
 
         return response()->json($task->load('updates'));
@@ -311,7 +535,7 @@ class TaskController extends Controller
 
     public function approve(Request $request, Task $task)
     {
-        $this->authorize('update', $task);
+        $this->authorize('approve', $task);
 
         $task->update([
             'status' => 'complete',
@@ -319,6 +543,43 @@ class TaskController extends Controller
         ]);
 
         return response()->json($task);
+    }
+
+    public function destroyProgress(Task $task, TaskUpdate $update)
+    {
+        $this->authorize('update', $task);
+
+        // Optional: Ensure the update belongs to the task
+        if ($update->task_id !== $task->id) {
+            return response()->json(['message' => 'Update does not belong to this task.'], 403);
+        }
+
+        $update->delete();
+
+        // Recalculate task progress based on remaining updates
+        $task->recalculateProgress();
+
+        return response()->json([
+            'message' => 'Progress update deleted and task progress recalculated.',
+            'task' => $task->load('updates')
+        ]);
+    }
+
+
+    public function addRemark(Request $request, Task $task)
+    {
+        $this->authorize('addRemark', $task);
+
+        $validated = $request->validate([
+            'remark' => 'required|string|max:1000'
+        ]);
+
+        $remark = $task->remarks()->create([
+            'user_id' => auth()->id(),
+            'remark' => $validated['remark']
+        ]);
+
+        return response()->json($remark->load('user'), 201);
     }
 
     public function report(Project $project)
@@ -464,12 +725,4 @@ class TaskController extends Controller
         return view('workspace.activity_cpm', compact('project', 'tasks'));
     }
 
-    /**
-     * Synchronize the overall project progress based on weighted task completion.
-     * @deprecated Use $project->syncProgress() directly
-     */
-    protected function syncProjectProgress(Project $project)
-    {
-        $project->syncProgress();
-    }
 }

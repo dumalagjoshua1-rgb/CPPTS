@@ -1,0 +1,202 @@
+﻿{
+    "anomalies": [
+        {
+            "id": 11,
+            "true_label": "Anomaly",
+            "predicted_label": "Anomaly",
+            "score": -0.4,
+            "type": "N\/A",
+            "task": "Occupational Safety and Health Program"
+        },
+        {
+            "id": 13,
+            "true_label": "Anomaly",
+            "predicted_label": "Anomaly",
+            "score": -0.5,
+            "type": "N\/A",
+            "task": "Removal of Structures and Obstruction"
+        },
+        {
+            "id": 14,
+            "true_label": "Anomaly",
+            "predicted_label": "Anomaly",
+            "score": -0.4,
+            "type": "N\/A",
+            "task": "Structure Excavation Common Soil"
+        },
+        {
+            "id": 15,
+            "true_label": "Anomaly",
+            "predicted_label": "Anomaly",
+            "score": -0.5,
+            "type": "N\/A",
+            "task": "Occupational Safety and Health Program"
+        },
+        {
+            "id": 17,
+            "true_label": "Anomaly",
+            "predicted_label": "Anomaly",
+            "score": -0.6,
+            "type": "N\/A",
+            "task": "Embankment From\nroadway\/structure\nexcavation"
+        },
+        {
+            "id": 20,
+            "true_label": "Anomaly",
+            "predicted_label": "Anomaly",
+            "score": -0.5,
+            "type": "N\/A",
+            "task": "Structural Concrete A 28 days"
+        },
+        {
+            "id": 22,
+            "true_label": "Anomaly",
+            "predicted_label": "Anomaly",
+            "score": -0.6,
+            "type": "N\/A",
+            "task": "Reinforcing Steel (Deformed) Grade 60"
+        },
+        {
+            "id": 23,
+            "true_label": "Anomaly",
+            "predicted_label": "Anomaly",
+            "score": -0.5,
+            "type": "N\/A",
+            "task": "Formworks and Falseworks"
+        },
+        {
+            "id": 24,
+            "true_label": "Anomaly",
+            "predicted_label": "Anomaly",
+            "score": -0.5,
+            "type": "N\/A",
+            "task": "CHB Non Load Bearing (including Reinforcing Steel) 150 mm"
+        },
+        {
+            "id": 25,
+            "true_label": "Anomaly",
+            "predicted_label": "Anomaly",
+            "score": -0.6,
+            "type": "Extremely Late Update (>30 Days)",
+            "task": "Cement Plaster Finish"
+        },
+        {
+            "id": 26,
+            "true_label": "Anomaly",
+            "predicted_label": "Anomaly",
+            "score": -0.5,
+            "type": "Dead Task Resurrection",
+            "task": "Ceiling 4.5 mm Metal Frame Fiber Cement Board"
+        },
+        {
+            "id": 57,
+            "true_label": "Anomaly",
+            "predicted_label": "Anomaly",
+            "score": -0.4,
+            "type": "Significantly Ahead of Schedule",
+            "task": "Embankment from structure excavation"
+        }
+    ],
+    "normal": [
+        {
+            "id": 10,
+            "true_label": "Normal",
+            "predicted_label": "Normal",
+            "score": 0,
+            "type": "-",
+            "task": "Project Billboard \/ Signboard"
+        },
+        {
+            "id": 19,
+            "true_label": "Normal",
+            "predicted_label": "Normal",
+            "score": 0,
+            "type": "-",
+            "task": "Gravel fill"
+        },
+        {
+            "id": 21,
+            "true_label": "Normal",
+            "predicted_label": "Normal",
+            "score": 0,
+            "type": "-",
+            "task": "Reinforcing Steel (Deformed) Grade 40"
+        },
+        {
+            "id": 39,
+            "true_label": "Normal",
+            "predicted_label": "Normal",
+            "score": 0,
+            "type": "-",
+            "task": "Project Billboard \/ Signboard"
+        },
+        {
+            "id": 40,
+            "true_label": "Normal",
+            "predicted_label": "Normal",
+            "score": 0,
+            "type": "-",
+            "task": "Project Billboard \/ Signboard"
+        },
+        {
+            "id": 41,
+            "true_label": "Normal",
+            "predicted_label": "Normal",
+            "score": 0,
+            "type": "-",
+            "task": "Project Billboard \/ Signboard"
+        }
+    ],
+    "cpm": [
+        {
+            "id": 41,
+            "title": "Bridge Excavation Common Soil",
+            "is_critical": false
+        },
+        {
+            "id": 42,
+            "title": "Embankment from structure excavation",
+            "is_critical": false
+        },
+        {
+            "id": 43,
+            "title": "Project Billboard \/ Signboard",
+            "is_critical": false
+        },
+        {
+            "id": 45,
+            "title": "Project Billboard \/ Signboard",
+            "is_critical": false
+        },
+        {
+            "id": 46,
+            "title": "Occupational Safety and Health Program",
+            "is_critical": false
+        },
+        {
+            "id": 47,
+            "title": "Removal of Structures and Obstruction",
+            "is_critical": false
+        },
+        {
+            "id": 48,
+            "title": "Structure Excavation Common Soil",
+            "is_critical": false
+        },
+        {
+            "id": 49,
+            "title": "Embankment From\nroadway\/structure\nexcavation",
+            "is_critical": false
+        },
+        {
+            "id": 50,
+            "title": "Gravel fill",
+            "is_critical": false
+        },
+        {
+            "id": 51,
+            "title": "Structural Concrete A 28 days",
+            "is_critical": false
+        }
+    ]
+}

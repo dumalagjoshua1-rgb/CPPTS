@@ -22,6 +22,9 @@ class StoreProjectRequest extends FormRequest
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'status' => 'required|in:active,completed,on_hold,archived',
             'progress' => 'integer|min:0|max:100',
+            'update_frequency' => 'required|in:daily,weekly,biweekly,monthly',
+            'number_of_phases' => 'required|integer|min:1',
+            'is_historical' => 'boolean',
         ];
     }
 }

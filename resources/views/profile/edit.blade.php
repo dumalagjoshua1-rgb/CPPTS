@@ -1,368 +1,318 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Profile Settings - CPPTS</title>
+
+    <title>Profile Settings - {{ config('app.name', 'Laravel') }}</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" rel="stylesheet" />
+
+    <!-- Scripts -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
     <style>
-        /* CPPTS Theme Variables - Updated for Brand Consistency */
-        :root {
-            --brand-blue: #0056A3;
-            --brand-orange: #FF8200;
-            --brand-white: #FFFFFF;
-            --brand-dark: #222222;
-
-            --primary-color: var(--brand-blue);
-            --secondary-color: var(--brand-white);
-            --accent-color: var(--brand-orange);
-            --text-color: var(--brand-dark);
-            --bg-color: #F4F7F6;
-            
-            --success-color: #2ecc71;
-            --warning-color: #f1c40f;
-            --danger-color: #e74c3c;
-            --font-family: 'Arial', sans-serif;
-            --card-bg: var(--brand-white);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: var(--font-family);
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            min-height: 100vh;
-        }
-
-        /* Top Navigation */
-        .top-nav {
-            background-color: var(--brand-blue);
-            padding: 15px 30px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .top-nav h1 {
-            font-size: 1.5rem;
-            color: var(--brand-white);
-            font-weight: 600;
-        }
-
-        .top-nav .nav-links {
-            display: flex;
-            gap: 20px;
-            align-items: center;
-        }
-
-        .top-nav a {
-            color: var(--brand-white);
-            text-decoration: none;
-            transition: opacity 0.3s;
-            font-weight: 500;
-        }
-
-        .top-nav a:hover {
-            opacity: 0.8;
-            text-decoration: underline;
-        }
-
-        /* Main Container */
-        .profile-container {
-            max-width: 900px;
-            margin: 40px auto;
-            padding: 0 30px;
-        }
-
-        .page-header {
-            margin-bottom: 30px;
-        }
-
-        .page-header h2 {
-            font-size: 1.8rem;
-            color: var(--brand-blue);
-            margin-bottom: 8px;
-            font-weight: 600;
-        }
-
-        .page-header p {
-            font-size: 0.95rem;
-            color: #666;
-        }
-
-        /* Card Sections */
-        .profile-card {
-            background-color: var(--card-bg);
-            padding: 30px;
-            border-radius: 8px;
-            margin-bottom: 25px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            border-left: 5px solid var(--brand-blue);
-            border-top: 1px solid #eee;
-            border-right: 1px solid #eee;
-            border-bottom: 1px solid #eee;
-        }
-
-        .profile-card h3 {
-            font-size: 1.4rem;
-            color: var(--brand-blue);
-            margin-bottom: 15px;
-            font-weight: 600;
-        }
-
-        .profile-card p.description {
-            font-size: 0.9rem;
-            color: #666;
-            margin-bottom: 25px;
-        }
-
-        /* Form Styles */
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            color: #444;
-            font-size: 0.95rem;
-        }
-
-        .form-group input[type="text"],
-        .form-group input[type="email"],
-        .form-group input[type="password"] {
-            width: 100%;
-            padding: 12px;
-            background-color: #fff;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            color: #333;
-            font-size: 1rem;
-            transition: all 0.2s;
-        }
-
-        .form-group input:focus {
-            outline: none;
-            border-color: var(--brand-blue);
-            box-shadow: 0 0 0 3px rgba(0, 86, 163, 0.1);
-        }
-
-        .error-message {
-            color: var(--danger-color);
-            font-size: 0.85rem;
-            margin-top: 5px;
-        }
-
-        .success-message {
-            background-color: rgba(46, 204, 113, 0.12);
-            border-left: 4px solid var(--success-color);
-            padding: 15px;
-            border-radius: 4px;
-            margin-bottom: 20px;
-            color: var(--success-color);
-            font-weight: 500;
-        }
-
-        /* Buttons */
-        .btn {
-            padding: 12px 25px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 1rem;
-            transition: all 0.3s;
-        }
-
-        .btn-primary {
-            background-color: var(--brand-blue);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(0, 86, 163, 0.2);
-        }
-
-        .btn-danger {
-            background-color: transparent;
-            color: var(--danger-color);
-            border: 1.5px solid var(--danger-color);
-        }
-
-        .btn-danger:hover {
-            background-color: var(--danger-color);
-            color: white;
-            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.2);
-        }
-
-        .form-actions {
-            display: flex;
-            gap: 15px;
-            margin-top: 25px;
-        }
-
-        /* Delete Section Specific */
-        .delete-card {
-            border-left-color: var(--danger-color);
-        }
-
-        .delete-card h3 {
-            color: var(--danger-color);
+        /* Override browser autofill styles to keep dark inputs */
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover,
+        input:-webkit-autofill:focus,
+        input:-webkit-autofill:active {
+            -webkit-text-fill-color: white !important;
+            transition: background-color 5000s ease-in-out 0s;
         }
     </style>
 </head>
-<body>
 
-    <div class="top-nav">
-        <h1>CPPTS - Profile Settings</h1>
-        <div class="nav-links">
-            <a href="{{ route('dashboard') }}">← Back to Dashboard</a>
-            <span style="opacity: 0.6;">|</span>
-            <button style="background: none; border: none; color: white; cursor: pointer; display: flex; align-items: center; padding: 5px; border-radius: 50%; transition: background 0.3s;" onmouseover="this.style.backgroundColor='rgba(255,255,255,0.1)'" onmouseout="this.style.backgroundColor='transparent'">
-                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 20px; height: 20px;">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                </svg>
-            </button>
-            <span>{{ Auth::user()->name }}</span>
-            <form method="POST" action="{{ route('logout') }}" style="display: inline; margin: 0;">
-                @csrf
-                <a href="{{ route('logout') }}" onclick="event.preventDefault(); this.closest('form').submit();">🚪 Logout</a>
-            </form>
-        </div>
+<body
+    class="font-sans antialiased text-gray-900 bg-gradient-to-br from-cppts-blue to-cppts-blue-dark relative min-h-screen">
+    <!-- Background decorative elements -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-white/5 blur-3xl"></div>
+        <div class="absolute top-[60%] -right-[10%] w-[60%] h-[60%] rounded-full bg-white/5 blur-3xl"></div>
     </div>
 
-    <div class="profile-container">
-        <div class="page-header">
-            <h2>Profile Settings</h2>
-            <p>Update your account information and manage your profile</p>
+    <!-- Top Navigation (Glassmorphism) -->
+    <nav class="sticky top-0 z-50 w-full bg-white/10 backdrop-blur-md border-b border-white/10 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 sm:h-20">
+                <!-- Back Link & Title -->
+                <div class="flex items-center gap-4">
+                    <a href="{{ route('dashboard') }}"
+                        class="p-2 rounded-full text-blue-100 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-white/20"
+                        title="Back to Dashboard">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                    </a>
+                    <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Profile Settings</h1>
+                </div>
+
+                <!-- Right Side Actions -->
+                <div class="flex items-center gap-4 sm:gap-6">
+                    <span class="text-blue-100 hidden md:block font-medium">{{ Auth::user()->name }}</span>
+
+                    <!-- Logout Button -->
+                    <form method="POST" action="{{ route('logout') }}" class="inline">
+                        @csrf
+                        <button type="submit"
+                            class="flex items-center gap-2 text-blue-100 font-medium hover:text-white transition-colors p-2 rounded-lg hover:bg-white/10">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                                </path>
+                            </svg>
+                            <span class="hidden md:inline">Logout</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+        <div class="mb-10 text-center sm:text-left">
+            <h2 class="text-3xl font-extrabold text-white tracking-tight">Account Management</h2>
+            <p class="mt-2 text-blue-100/70 font-medium">Update your profile details, manage security, and configure
+                settings.</p>
         </div>
 
-        <!-- Update Profile Information -->
-        <div class="profile-card">
-            <h3>Profile Information</h3>
-            <p class="description">Update your account's profile information and email address.</p>
+        <div class="space-y-8">
+            <!-- Profile Information -->
+            <div
+                class="mb-6 bg-white/10 backdrop-blur-xl border border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.3)] rounded-3xl p-6 sm:p-8">
+                <header class="mb-6">
+                    <h3 class="text-xl font-bold text-white mb-1">Profile Information</h3>
+                    <p class="text-sm text-blue-100/60 font-medium">Update your account's profile information and email
+                        address.</p>
+                </header>
 
-            @if (session('status') === 'profile-updated')
-                <div class="success-message">
-                    ✓ Profile updated successfully!
-                </div>
-            @endif
-
-            <form method="POST" action="{{ route('profile.update') }}">
-                @csrf
-                @method('patch')
-
-                <div class="form-group">
-                    <label for="name">Name</label>
-                    <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required autofocus autocomplete="name">
-                    @error('name')
-                        <div class="error-message">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required autocomplete="username">
-                    @error('email')
-                        <div class="error-message">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-                    <div style="margin-top: 15px; padding: 12px; background-color: rgba(241, 196, 15, 0.2); border-left: 4px solid var(--warning-color); border-radius: 4px;">
-                        <p style="color: var(--warning-color); font-size: 0.9rem;">
-                            Your email address is unverified.
-                            <button form="send-verification" class="btn btn-primary" style="padding: 8px 15px; font-size: 0.85rem; margin-left: 10px;">
-                                Click here to re-send the verification email.
-                            </button>
-                        </p>
+                @if (session('status') === 'profile-updated')
+                    <div
+                        class="mb-6 px-4 py-3 bg-green-500/20 border border-green-500/50 rounded-xl flex items-center gap-3">
+                        <svg class="h-5 w-5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <p class="text-sm font-medium text-green-100">Profile updated successfully!</p>
                     </div>
                 @endif
 
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Save Changes</button>
-                </div>
-            </form>
-        </div>
+                <form method="POST" action="{{ route('profile.update') }}" class="space-y-6">
+                    @csrf
+                    @method('patch')
 
-        <!-- Update Password -->
-        <div class="profile-card">
-            <h3>Update Password</h3>
-            <p class="description">Ensure your account is using a long, random password to stay secure.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label for="name" class="block text-sm font-semibold text-white/90 mb-2">Name</label>
+                            <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required
+                                autofocus autocomplete="name"
+                                class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 focus:bg-white/10 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/50 transition-all duration-300">
+                            @error('name')
+                                <p class="mt-2 text-sm text-red-400">{{ $message }}</p>
+                            @enderror
+                        </div>
 
-            @if (session('status') === 'password-updated')
-                <div class="success-message">
-                    ✓ Password updated successfully!
-                </div>
-            @endif
+                        <div>
+                            <label for="email" class="block text-sm font-semibold text-white/90 mb-2">Email
+                                Address</label>
+                            <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}"
+                                required autocomplete="username"
+                                class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 focus:bg-white/10 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/50 transition-all duration-300">
+                            @error('email')
+                                <p class="mt-2 text-sm text-red-400">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
 
-            <form method="POST" action="{{ route('password.update') }}">
-                @csrf
-                @method('put')
+                    @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && !$user->hasVerifiedEmail())
+                        <div
+                            class="mt-4 p-4 bg-orange-500/10 border border-orange-500/30 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h4 class="text-sm font-bold text-orange-300 mb-1">Unverified Email Address</h4>
+                                <p class="text-xs text-orange-200/70">Your email address requires verification to access all
+                                    features.</p>
+                            </div>
+                            <button form="send-verification"
+                                class="px-4 py-2 text-sm font-bold text-white bg-orange-500/20 hover:bg-orange-500/40 border border-orange-500/50 rounded-lg transition-colors whitespace-nowrap">
+                                Re-send Email
+                            </button>
+                        </div>
+                    @endif
 
-                <div class="form-group">
-                    <label for="update_password_current_password">Current Password</label>
-                    <input id="update_password_current_password" name="current_password" type="password" autocomplete="current-password">
-                    @error('current_password', 'updatePassword')
-                        <div class="error-message">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="form-group">
-                    <label for="update_password_password">New Password</label>
-                    <input id="update_password_password" name="password" type="password" autocomplete="new-password">
-                    @error('password', 'updatePassword')
-                        <div class="error-message">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="form-group">
-                    <label for="update_password_password_confirmation">Confirm Password</label>
-                    <input id="update_password_password_confirmation" name="password_confirmation" type="password" autocomplete="new-password">
-                    @error('password_confirmation', 'updatePassword')
-                        <div class="error-message">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Update Password</button>
-                </div>
-            </form>
-        </div>
-
-        <!-- Delete Account -->
-        <div class="profile-card delete-card">
-            <h3>Delete Account</h3>
-            <p class="description">Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.</p>
-
-            <div class="form-actions">
-                <button type="button" class="btn btn-danger" onclick="if(confirm('Are you sure you want to delete your account? This action cannot be undone.')) { document.getElementById('delete-account-form').submit(); }">
-                    Delete Account
-                </button>
+                    <div class="pt-2 flex justify-end">
+                        <button type="submit"
+                            class="px-6 py-3 rounded-xl text-white font-bold bg-cppts-blue hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-transparent transition-all duration-300 shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:-translate-y-0.5">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
             </div>
 
-            <form id="delete-account-form" method="POST" action="{{ route('profile.destroy') }}" style="display: none;">
-                @csrf
-                @method('delete')
-            </form>
+            <!-- Update Password -->
+            <div
+                class="mb-6 bg-white/10 backdrop-blur-xl border border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.3)] rounded-3xl p-6 sm:p-8">
+                <header class="mb-6">
+                    <h3 class="text-xl font-bold text-white mb-1">Update Password</h3>
+                    <p class="text-sm text-blue-100/60 font-medium">Ensure your account is using a long, random password
+                        to stay secure.</p>
+                </header>
+
+                @if (session('status') === 'password-updated')
+                    <div
+                        class="mb-6 px-4 py-3 bg-green-500/20 border border-green-500/50 rounded-xl flex items-center gap-3">
+                        <svg class="h-5 w-5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <p class="text-sm font-medium text-green-100">Password updated successfully!</p>
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ route('password.update') }}" class="space-y-6">
+                    @csrf
+                    @method('put')
+
+                    <div>
+                        <label for="update_password_current_password"
+                            class="block text-sm font-semibold text-white/90 mb-2">Current Password</label>
+                        <input id="update_password_current_password" name="current_password" type="password"
+                            autocomplete="current-password" placeholder="••••••••"
+                            class="w-full sm:max-w-md px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 focus:bg-white/10 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/50 transition-all duration-300">
+                        @error('current_password', 'updatePassword')
+                            <p class="mt-2 text-sm text-red-400">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label for="update_password_password"
+                                class="block text-sm font-semibold text-white/90 mb-2">New Password</label>
+                            <input id="update_password_password" name="password" type="password"
+                                autocomplete="new-password" placeholder="••••••••"
+                                class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 focus:bg-white/10 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/50 transition-all duration-300">
+                            @error('password', 'updatePassword')
+                                <p class="mt-2 text-sm text-red-400">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="update_password_password_confirmation"
+                                class="block text-sm font-semibold text-white/90 mb-2">Confirm Password</label>
+                            <input id="update_password_password_confirmation" name="password_confirmation"
+                                type="password" autocomplete="new-password" placeholder="••••••••"
+                                class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 focus:bg-white/10 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/50 transition-all duration-300">
+                            @error('password_confirmation', 'updatePassword')
+                                <p class="mt-2 text-sm text-red-400">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex justify-end">
+                        <button type="submit"
+                            class="px-6 py-3 rounded-xl text-white font-bold bg-cppts-blue hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-transparent transition-all duration-300 shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:-translate-y-0.5">
+                            Update Password
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Delete Account -->
+            <div
+                class="relative bg-white/10 backdrop-blur-xl border border-red-500/30 shadow-[0_20px_50px_rgba(0,0,0,0.3)] rounded-3xl p-6 sm:p-8 overflow-hidden">
+                <!-- Red glow for danger zone -->
+                <div
+                    class="absolute -top-24 -right-24 w-48 h-48 bg-red-600/20 blur-3xl rounded-full pointer-events-none">
+                </div>
+
+                <div class="relative z-10">
+                    <header class="mb-6">
+                        <h3 class="text-xl font-bold text-red-400 mb-1">Delete Account</h3>
+                        <p class="text-sm text-blue-100/60 font-medium max-w-2xl">
+                            Once your account is deleted, all of its resources and data will be permanently deleted.
+                            Before deleting your account, please download any data or information that you wish to
+                            retain.
+                        </p>
+                    </header>
+
+                    <div class="pt-2">
+                        <button type="button"
+                            x-data=""
+                            x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')"
+                            class="px-6 py-3 rounded-xl text-white font-bold bg-red-500/80 hover:bg-red-600 border border-red-400/50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-transparent transition-all duration-300 shadow-lg shadow-red-500/20 hover:shadow-red-500/40 hover:-translate-y-0.5">
+                            Delete Account
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
 
     </div>
 
     <!-- Verification Email Form (Hidden) -->
-    @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
+    @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && !$user->hasVerifiedEmail())
         <form id="send-verification" method="post" action="{{ route('verification.send') }}" style="display: none;">
             @csrf
         </form>
     @endif
 
+    <x-system-modal />
+
+    <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
+        <form method="post" action="{{ route('profile.destroy') }}" class="p-6 bg-white rounded-lg">
+            @csrf
+            @method('delete')
+
+            <h2 class="text-xl font-bold text-gray-900">
+                Are you sure you want to delete your account?
+            </h2>
+
+            <p class="mt-2 text-sm text-gray-600">
+                Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password and type "DELETE" to confirm you would like to permanently delete your account.
+            </p>
+
+            <div class="mt-6 text-left">
+                <label for="password" class="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 focus:border-red-400 focus:ring-2 focus:ring-red-400/50 transition-all duration-300"
+                    placeholder="Password"
+                />
+                @error('password', 'userDeletion')
+                    <p class="mt-2 text-sm text-red-500 font-medium">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="mt-6 text-left">
+                <label for="delete_confirmation" class="block text-sm font-semibold text-gray-700 mb-2">Confirm Deletion</label>
+                <input
+                    id="delete_confirmation"
+                    name="delete_confirmation"
+                    type="text"
+                    class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-300 text-gray-900 focus:border-red-400 focus:ring-2 focus:ring-red-400/50 transition-all duration-300"
+                    placeholder="Type DELETE to confirm"
+                />
+                @error('delete_confirmation', 'userDeletion')
+                    <p class="mt-2 text-sm text-red-500 font-medium">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="mt-8 flex justify-end gap-3">
+                <button type="button" x-on:click="$dispatch('close')" class="px-6 py-3 rounded-xl text-gray-700 font-bold bg-gray-100 hover:bg-gray-200 transition-all duration-300">
+                    Cancel
+                </button>
+                <button type="submit" class="px-6 py-3 rounded-xl text-white font-bold bg-red-600 hover:bg-red-700 transition-all duration-300 shadow-lg shadow-red-500/30 hover:-translate-y-0.5">
+                    Delete Account
+                </button>
+            </div>
+        </form>
+    </x-modal>
 </body>
+
 </html>

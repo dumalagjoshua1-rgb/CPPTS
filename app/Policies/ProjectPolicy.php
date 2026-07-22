@@ -16,43 +16,69 @@ class ProjectPolicy
         return true; // Use query filtering in controller instead of policy for list
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, Project $project): bool
     {
-        return $user->id === $project->user_id ||
-               $project->teamMembers()->where('user_id', $user->id)->where('status', 'accepted')->exists();
+        $isOwner = $project->workspace && $project->workspace->user_id === $user->id;
+        if ($isOwner) return true;
+
+        $membership = $project->workspace ? $project->workspace->teamMembers()->where('user_id', $user->id)->where('status', 'accepted')->first() : null;
+        if (!$membership) return false;
+
+        // Admins can see all projects in the workspace
+        if ($membership->role === 'Admin' || (is_array($membership->permissions) && in_array('view_all_projects', $membership->permissions))) return true;
+
+        // Others can only see their assigned project (or if it's a legacy workspace-wide assignment)
+        return empty($membership->project_ids) || in_array((int)$project->id, array_map('intval', $membership->project_ids ?? []));
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
-    public function create(User $user): bool
+    public function create(User $user, \App\Models\Workspace $workspace = null): bool
     {
-        return true;
+        if (!$workspace) return true;
+        
+        $isOwner = $workspace->user_id === $user->id;
+        if ($isOwner) return true;
+
+        $membership = $workspace->teamMembers()->where('user_id', $user->id)->where('status', 'accepted')->first();
+        if (!$membership) return false;
+
+        // Admin can always create. Engineer only if they have specific workspace permission.
+        if ($membership->role === 'Admin') return true;
+        
+        return $membership->role === 'Engineer' && $membership->permissions && in_array('create_project', $membership->permissions);
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, Project $project): bool
     {
-        // Allow owner or team members with specific roles (e.g., 'pm')
-        if ($user->id === $project->user_id) return true;
+        if ($project->status === 'archived') return false;
 
-        return $project->teamMembers()
-                      ->where('user_id', $user->id)
-                      ->where('role', 'pm')
-                      ->exists();
+        $isOwner = $project->workspace && $project->workspace->user_id === $user->id;
+        if ($isOwner) return true;
+
+        $membership = $project->workspace ? $project->workspace->teamMembers()->where('user_id', $user->id)->where('status', 'accepted')->first() : null;
+        if (!$membership) return false;
+
+        // Admins can update project settings (Governance)
+        if ($membership->role === 'Admin') return true;
+
+        // Engineers can update if assigned to this project
+        if ($membership->role === 'Engineer') {
+            return empty($membership->project_ids) || in_array((int)$project->id, array_map('intval', $membership->project_ids ?? []));
+        }
+
+        return false;
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, Project $project): bool
     {
-        return $user->id === $project->user_id;
+        if ($project->status === 'archived') return false;
+        
+        $isOwner = $project->workspace && $project->workspace->user_id === $user->id;
+        if ($isOwner) return true;
+
+        $membership = $project->workspace ? $project->workspace->teamMembers()->where('user_id', $user->id)->where('status', 'accepted')->first() : null;
+        if (!$membership) return false;
+
+        return $membership->role === 'Admin';
     }
 
     /**
@@ -60,7 +86,13 @@ class ProjectPolicy
      */
     public function restore(User $user, Project $project): bool
     {
-        return $user->id === $project->user_id;
+        $isOwner = $project->workspace && $project->workspace->user_id === $user->id;
+        if ($isOwner) return true;
+
+        $membership = $project->workspace ? $project->workspace->teamMembers()->where('user_id', $user->id)->where('status', 'accepted')->first() : null;
+        if (!$membership) return false;
+
+        return $membership->role === 'Admin';
     }
 
     /**
@@ -68,6 +100,6 @@ class ProjectPolicy
      */
     public function forceDelete(User $user, Project $project): bool
     {
-        return $user->id === $project->user_id;
+        return $project->workspace && $project->workspace->user_id === $user->id;
     }
 }

@@ -1,0 +1,12 @@
+--- LATEST 5 TASK UPDATES ---
+ID: 20 | is_anom: yes | score: -0.5
+ID: 19 | is_anom: no | score: 0
+ID: 17 | is_anom: yes | score: -0.6
+ID: 15 | is_anom: yes | score: -0.5
+ID: 14 | is_anom: yes | score: -0.4
+
+--- LATEST 5 NOTIFICATIONS ---
+ID: 6a009ea8-5d72-4b34-849c-eb67997fced0 | Type: TaskAnomaly | To: 9 | Data: {"task_id":51,"project_id":9,"project_name":"Construction of Three-Storey Computer Laboratory Building","description":"Structural Concrete A 28 days","type":"issue","message":"Suspicious Activity Detected (AI Score: -0.5): Structural Concrete A 28 days"}
+ID: ea7929d0-1db5-4f91-b363-2afabac0511d | Type: InvitationReceived | To: 8 | Data: {"type":"invitation","project_id":5,"project_name":"Construction of Cable Footbridge","message":"Joshua invited you to join \"Construction of Cable Footbridge\"","actions":{"accept":"https:\/\/syble-unstartled-malaya.ngrok-free.dev\/projects\/5\/accept"}}
+ID: ad4ca385-2a15-4f76-aa84-7be660578044 | Type: InvitationReceived | To: 7 | Data: {"type":"invitation","project_id":5,"project_name":"Construction of Cable Footbridge","message":"Joshua invited you to join \"Construction of Cable Footbridge\"","actions":{"accept":"https:\/\/syble-unstartled-malaya.ngrok-free.dev\/projects\/5\/accept"},"accepted":true}
+ID: 35feb1a3-2af1-4fbe-89ba-5522851b70f0 | Type: InvitationReceived | To: 6 | Data: {"type":"invitation","project_id":5,"project_name":"Construction of Cable Footbridge","message":"Joshua invited you to join \"Construction of Cable Footbridge\"","actions":{"accept":"https:\/\/syble-unstartled-malaya.ngrok-free.dev\/projects\/5\/accept"},"accepted":true}

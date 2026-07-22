@@ -7,497 +7,64 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $header }} - CPPTS</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" rel="stylesheet" />
+
+    <!-- Scripts -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <style>
-        /* Variables and Base Styles (CPPTS Theme) */
-        :root {
-            /* New Palette */
-            --brand-blue: #0056A3;
-            --brand-orange: #FF8200;
-            --brand-white: #FFFFFF;
-            --brand-dark: #222222;
-
-            /* Functional Mappings */
-            --primary-color: var(--brand-blue);
-            --secondary-color: var(--brand-orange);
-            --accent-color: var(--brand-orange);
-
-            --bg-color: #F4F7F6;
-            --card-bg: var(--brand-white);
-            --sidebar-bg: var(--brand-dark);
-            --header-bg: var(--brand-blue);
-
-            --text-main: var(--brand-dark);
-            --text-light: var(--brand-white);
-            --text-muted: #666666;
-
-            --task-bg: #F0F0F0;
-            --success-color: #2ecc71;
-            --warning-color: #f1c40f;
-            --danger-color: #e74c3c;
-            --progress-color: #9b59b6;
-
-            --font-family: 'Arial', sans-serif;
-            --sidebar-width: 220px;
-            --modal-backdrop: rgba(0, 0, 0, 0.5);
+        [x-cloak] {
+            display: none !important;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        /* Scrollbar Styling for Task Columns */
+        .task-column-scroll::-webkit-scrollbar {
+            width: 6px;
         }
 
-        body {
-            font-family: var(--font-family);
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            display: flex;
-            min-height: 100vh;
-            overflow: hidden;
+        .task-column-scroll::-webkit-scrollbar-track {
+            background: transparent;
         }
 
-        /* Global Button Style */
-        .btn {
-            padding: 8px 15px;
-            font-size: 0.9rem;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: opacity 0.3s;
-        }
-
-        .btn:hover {
-            opacity: 0.9;
-            transform: translateY(-1px);
-        }
-
-        .btn-add {
-            background-color: var(--success-color);
-            color: white;
-        }
-
-        .btn-secondary {
-            background-color: #e0e0e0;
-            color: var(--text-main);
-        }
-
-        .btn-primary {
-            background-color: var(--brand-orange);
-            color: var(--brand-white);
-        }
-
-        input[type="text"],
-        input[type="password"],
-        input[type="email"],
-        input[type="number"],
-        input[type="date"],
-        select,
-        textarea {
-            width: 100%;
-            padding: 10px 15px;
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            background-color: var(--brand-white);
-            color: var(--text-main);
-            font-size: 1rem;
-            margin-top: 5px;
-        }
-
-        select {
-            appearance: none;
-        }
-
-        textarea {
-            resize: vertical;
-            min-height: 80px;
-        }
-
-        .top-bar {
-            padding: 10px 30px;
-            background-color: var(--header-bg);
-            color: var(--brand-white);
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-shrink: 0;
-            gap: 15px;
-        }
-
-        .menu-toggle {
-            background: none;
-            border: none;
-            color: white;
-            font-size: 1.5rem;
-            cursor: pointer;
-            padding: 5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 4px;
-            transition: background-color 0.2s;
-        }
-
-        .menu-toggle:hover {
-            background-color: rgba(255, 255, 255, 0.1);
-        }
-
-        /* Sidebar Transition Logic */
-        .sidebar {
-            width: var(--sidebar-width);
-            background-color: var(--brand-blue);
-            padding: 20px 15px;
-            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
-            flex-shrink: 0;
-            color: var(--brand-white);
-            transition: all 0.3s ease;
-            overflow-x: hidden;
-            white-space: nowrap;
-        }
-
-        body.sidebar-collapsed .sidebar {
-            width: 0;
-            padding-left: 0;
-            padding-right: 0;
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .sidebar h3 {
-            color: var(--brand-orange);
-            margin-bottom: 20px;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            font-weight: bold;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            padding-bottom: 10px;
-        }
-
-        .sidebar a {
-            display: block;
-            color: rgba(255, 255, 255, 0.8);
-            text-decoration: none;
-            padding: 12px 15px;
-            margin-bottom: 5px;
-            border-radius: 6px;
-            transition: all 0.2s;
-            font-size: 0.95rem;
-        }
-
-        .sidebar a:hover,
-        .sidebar .active {
-            background-color: rgba(255, 255, 255, 0.15);
-            color: var(--brand-white);
-            border-left: 4px solid var(--brand-orange);
-            font-weight: 500;
-        }
-
-        .sidebar form {
-            margin: 0;
-        }
-
-        /* Main Content Area */
-        .main-content {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto;
-        }
-
-        .project-title {
-            font-size: 1.5rem;
-            color: var(--brand-white);
-            font-weight: 600;
-        }
-
-        .view-controls {
-            display: flex;
-            gap: 10px;
-        }
-
-        /* Status Bar */
-        .status-bar {
-            display: flex;
-            padding: 10px 30px;
-            background-color: var(--brand-white);
-            border-bottom: 1px solid #eee;
-            gap: 10px;
-            font-size: 0.9rem;
-            flex-shrink: 0;
-        }
-
-        .status-filter {
-            padding: 5px 12px;
-            border-radius: 20px;
-            cursor: pointer;
-            transition: background-color 0.2s;
-            border: 1px solid #eee;
-            color: var(--text-muted);
-        }
-
-        .status-filter:hover {
-            background-color: #f5f5f5;
-            color: var(--text-main);
-        }
-
-        .status-filter.all {
-            background-color: var(--brand-blue);
-            color: var(--brand-white);
-            border-color: var(--brand-blue);
-        }
-
-        /* Task Board Container */
-        .task-board-container {
-            flex-grow: 1;
-            padding: 30px;
-            overflow-x: auto;
-            background-color: var(--bg-color);
-        }
-
-        .task-columns {
-            display: flex;
-            gap: 20px;
-            min-width: 1000px;
-        }
-
-        .task-column {
-            flex: 1;
-            min-width: 300px;
-            background-color: #E6E9ED;
-            border-radius: 8px;
-            padding: 15px;
-            max-height: calc(100vh - 150px);
-            overflow-y: auto;
-        }
-
-        .column-header {
-            font-size: 1rem;
-            font-weight: bold;
-            margin-bottom: 15px;
-            color: var(--text-main);
-            border-bottom: 2px solid #ccc;
-            padding-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .column-header .count {
-            background-color: #ccc;
-            color: var(--text-main);
-            font-size: 0.8rem;
-            padding: 2px 8px;
+        .task-column-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
             border-radius: 10px;
         }
 
+        .task-column-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Kanban Task Card Specific Styles (for child views) */
         .task-card {
-            background-color: var(--brand-white);
-            padding: 15px;
-            border-radius: 6px;
-            margin-bottom: 10px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-            border-left: 4px solid;
-            cursor: pointer;
             transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
         }
 
         .task-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        /* Task Priority & Status Colors */
-        .status-tag {
-            display: inline-block;
-            padding: 3px 8px;
-            border-radius: 3px;
-            font-size: 0.75rem;
-            font-weight: bold;
-            margin-top: 10px;
-            color: white;
-        }
-
-        .status-todo {
-            background-color: #95a5a6;
-        }
-
-        .status-progress {
-            background-color: var(--brand-blue);
-        }
-
-        .status-review {
-            background-color: var(--warning-color);
-            color: white;
-        }
-
-        .status-complete {
-            background-color: var(--success-color);
-        }
-
-        .priority-high {
-            color: #e74c3c;
-            font-weight: bold;
-        }
-
-        .priority-low {
-            color: #27ae60;
-        }
-
-        .priority-medium {
-            color: #f39c12;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
         }
 
         #column-todo .task-card {
-            border-left-color: #95a5a6;
+            border-left: 4px solid #9ca3af;
         }
 
         #column-progress .task-card {
-            border-left-color: var(--brand-blue);
+            border-left: 4px solid #0056A3;
         }
 
         #column-review .task-card {
-            border-left-color: var(--warning-color);
+            border-left: 4px solid #eab308;
         }
 
         #column-complete .task-card {
-            border-left-color: var(--success-color);
+            border-left: 4px solid #22c55e;
         }
 
-        /* Modal Styles */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 2000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            overflow: auto;
-            background-color: var(--modal-backdrop);
-        }
-
-        .modal-content {
-            background-color: var(--brand-white);
-            margin: 5% auto;
-            padding: 30px;
-            border-radius: 10px;
-            width: 90%;
-            max-width: 600px;
-            max-height: 85vh;
-            overflow-y: auto;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-            color: var(--text-main);
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 15px;
-            margin-bottom: 20px;
-        }
-
-        .modal-header h3 {
-            color: var(--brand-blue);
-            margin: 0;
-            font-size: 1.4rem;
-        }
-
-        .close-btn {
-            background: none;
-            border: none;
-            color: #999;
-            font-size: 1.5rem;
-            cursor: pointer;
-            transition: color 0.3s;
-        }
-
-        .close-btn:hover {
-            color: var(--danger-color);
-        }
-
-        .modal-details p {
-            margin-bottom: 12px;
-            font-size: 1rem;
-            line-height: 1.5;
-        }
-
-        .modal-details strong {
-            display: inline-block;
-            width: 120px;
-            color: #555;
-            font-weight: 600;
-        }
-
-        .modal-actions {
-            margin-top: 25px;
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            border-top: 1px solid #eee;
-            padding-top: 20px;
-        }
-
-        /* Notification Dropdown Styles */
-        .note-dropdown {
-            position: absolute;
-            top: 45px;
-            right: 0;
-            width: 300px;
-            background: white;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            z-index: 1000;
-            color: #333;
-            max-height: 400px;
-            overflow-y: auto;
-        }
-
-        .note-item {
-            padding: 12px 15px;
-            padding-right: 35px;
-            border-bottom: 1px solid #eee;
-            position: relative;
-            transition: background 0.2s;
-            white-space: normal;
-        }
-
-        .note-item:hover {
-            background: #f9f9f9;
-        }
-
-        .note-close {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            color: #ccc;
-            cursor: pointer;
-            font-size: 1.2rem;
-            line-height: 1;
-            transition: color 0.2s;
-        }
-
-        .note-close:hover {
-            color: var(--danger-color);
-        }
-
-        .note-badge {
-            position: absolute;
-            top: 0;
-            right: 5px;
-            background: #e74c3c;
-            color: white;
-            font-size: 0.7rem;
-            padding: 2px 6px;
-            border-radius: 10px;
-            font-weight: bold;
-        }
-
-        /* Anomaly Pulse Animation */
+        /* Anomaly Pulse Animation (from original) */
         @keyframes anomaly-border-pulse {
             0% {
                 box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4);
@@ -519,137 +86,304 @@
     </style>
 </head>
 
-<body>
+<body class="font-sans antialiased text-gray-900 bg-gray-50 flex overflow-auto md:overflow-hidden print:overflow-visible min-h-screen print:h-auto print:min-h-0 print:bg-white" x-data="{ 
+        sidebarOpen: window.innerWidth >= 768 ? (localStorage.getItem('sidebar-collapsed') !== 'true') : false 
+    }"
+    @resize.window="if(window.innerWidth < 768) { sidebarOpen = false } else { sidebarOpen = localStorage.getItem('sidebar-collapsed') !== 'true' }">
 
-    <div class="sidebar">
-        <div style="margin-bottom: 8px;">👤 Hello, {{ Auth::user()->name }}</div>
-        <a href="{{ route('dashboard') }}" title="Go to all projects">← Back</a>
-        <hr style="border-color: var(--primary-color); margin: 15px 0;">
-        <a href="{{ route('workspace.activity', $project) }}"
-            class="{{ request()->routeIs('workspace.activity') ? 'active' : '' }}">📝 Activity Board</a>
+    <!-- Sidebar Backdrop for Mobile -->
+    <div x-show="sidebarOpen" @click="sidebarOpen = false"
+        class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-30 md:hidden"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        style="display: none;"></div>
 
-        @can('viewAny', [\App\Models\BudgetTransaction::class, $project])
-            <a href="{{ route('workspace.budget', $project) }}"
-                class="{{ request()->routeIs('workspace.budget') ? 'active' : '' }}">💰 Budget & Costs</a>
-        @endcan
+    <!-- Sidebar -->
+    <aside
+        class="bg-cppts-blue text-white flex-shrink-0 shadow-xl transition-all duration-300 ease-in-out fixed inset-y-0 left-0 md:relative z-40 overflow-y-auto overflow-x-hidden flex flex-col h-screen print:hidden"
+        :class="sidebarOpen ? 'w-64' : 'w-0 opacity-0 pointer-events-none'">
 
-        <a href="{{ route('workspace.documents', $project) }}"
-            class="{{ request()->routeIs('workspace.documents') ? 'active' : '' }}">📄 Documents & Specs</a>
+        <div class="p-6 whitespace-nowrap overflow-hidden">
+            <div class="flex items-center gap-3 mb-8">
+                <div class="h-10 w-10 rounded-full bg-white/10 flex items-center justify-center text-xl shadow-inner">
+                    👤
+                </div>
+                <div>
+                    <div class="text-xs text-blue-200 font-semibold uppercase tracking-wider">Logged in as</div>
+                    <div class="font-bold truncate" title="{{ Auth::user()->name }}">{{ Auth::user()->name }}</div>
+                </div>
+            </div>
 
-        @can('viewAny', [\App\Models\TeamMember::class, $project])
-            <a href="{{ route('workspace.teams', $project) }}"
-                class="{{ request()->routeIs('workspace.teams') ? 'active' : '' }}">👥 Team & Access</a>
-        @endcan
+            <a href="{{ route('dashboard') }}"
+                class="flex items-center gap-2 text-xs font-bold text-blue-200 hover:text-white mb-3 transition-colors hover:translate-x-1 opacity-80 hover:opacity-100">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                </svg>
+                Main Dashboard
+            </a>
 
-        <a href="{{ route('workspace.reports', $project) }}"
-            class="{{ request()->routeIs('workspace.reports') ? 'active' : '' }}">📊 Reports & Analysis</a>
+            <a href="{{ route('workspaces.show', $project->workspace_id) }}"
+                class="flex items-center gap-2 text-sm text-blue-100 hover:text-white mb-6 transition-colors hover:translate-x-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Back to Workspace
+            </a>
 
-        <hr style="border-color: var(--primary-color); margin: 15px 0;">
-        <div style="padding: 10px 5px; font-size: 0.85rem; opacity: 0.8;">
+            <div class="h-px bg-white/10 my-4"></div>
+
+            <h3 class="text-xs font-bold text-cppts-accent uppercase tracking-widest mb-4">Workspace</h3>
+
+            <nav class="space-y-1">
+                <a href="{{ route('workspace.phases', $project) }}"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('workspace.phases') || request()->routeIs('workspace.activity') ? 'bg-white/15 text-white border-l-4 border-cppts-accent shadow-sm' : 'text-blue-100 hover:bg-white/10 hover:text-white hover:pl-4' }}">
+                    <span class="text-lg">🏗️</span> Project Phasing
+                </a>
+
+                @can('viewAny', [\App\Models\BudgetTransaction::class, $project])
+                    <a href="{{ route('workspace.budget', $project) }}"
+                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('workspace.budget') ? 'bg-white/15 text-white border-l-4 border-cppts-accent shadow-sm' : 'text-blue-100 hover:bg-white/10 hover:text-white hover:pl-4' }}">
+                        <span class="text-lg">💰</span> Budget & Costs
+                    </a>
+                @endcan
+
+                <a href="{{ route('workspace.documents', $project) }}"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('workspace.documents') ? 'bg-white/15 text-white border-l-4 border-cppts-accent shadow-sm' : 'text-blue-100 hover:bg-white/10 hover:text-white hover:pl-4' }}">
+                    <span class="text-lg">📄</span> Documents & Specs
+                </a>
+
+
+
+                <a href="{{ route('workspace.reports', $project) }}"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('workspace.reports') ? 'bg-white/15 text-white border-l-4 border-cppts-accent shadow-sm' : 'text-blue-100 hover:bg-white/10 hover:text-white hover:pl-4' }}">
+                    <span class="text-lg">📊</span> Reports & Analysis
+                </a>
+            </nav>
+        </div>
+
+        <!-- Sidebar Footer Action -->
+        <div class="mt-auto p-4 whitespace-nowrap overflow-hidden">
+            <div class="h-px bg-white/10 mb-4"></div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <a href="{{ route('logout') }}" onclick="event.preventDefault(); this.closest('form').submit();"
-                    style="color: var(--danger-color); font-size: 0.9rem;">
-                    🚪 Logout
+                    class="flex items-center gap-2 px-3 py-2 text-sm font-bold text-red-300 hover:text-red-100 hover:bg-red-500/10 rounded-xl transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                        </path>
+                    </svg>
+                    Logout
                 </a>
             </form>
         </div>
-    </div>
+    </aside>
 
-    <div class="main-content">
-        <div class="top-bar">
-            <div style="display: flex; align-items: center; gap: 15px;">
-                <button class="menu-toggle" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
-                <div style="display: flex; flex-direction: column; justify-content: center;">
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <h1 class="project-title" style="margin: 0; font-size: 1.25rem; line-height: 1.2;">
-                            {{ $project->name }}
-                        </h1>
-                        <span id="project-progress-container"
-                            style="font-size: 0.75rem; background: rgba(255,255,255,0.15); padding: 2px 10px; border-radius: 20px; vertical-align: middle; font-weight: normal; color: white;">
-                            Project Progress: <strong
-                                id="project-progress-value">{{ $project->progress ?: 0 }}%</strong>
-                        </span>
-                    </div>
-                    <div style="font-size: 0.85rem; opacity: 0.7; color: white;">
-                        {{ $header }}
-                    </div>
-                </div>
-            </div>
-            <div class="view-controls" style="display: flex; align-items: center; gap: 15px;"
-                x-data="notificationHandler()">
-                <div style="position: relative;">
-                    <button @click="open = !open"
-                        style="background: none; border: none; color: white; cursor: pointer; display: flex; align-items: center; padding: 5px; border-radius: 50%; transition: background 0.3s;"
-                        onmouseover="this.style.backgroundColor='rgba(255,255,255,0.1)'"
-                        onmouseout="this.style.backgroundColor='transparent'">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                            style="width: 20px; height: 20px;">
+    <!-- Main Content Container -->
+    <div class="flex-grow flex flex-col md:h-screen print:h-auto md:overflow-hidden overflow-auto print:overflow-visible min-w-0">
+
+        <!-- Top Navigation Bar (Glassmorphism) -->
+        <header
+            class="sticky top-0 flex-shrink-0 bg-cppts-blue/95 backdrop-blur-md border-b border-white/10 shadow-md print:hidden" style="z-index: 100;">
+            <div class="px-4 sm:px-6 lg:px-8 py-3 flex flex-row justify-between items-center gap-4 min-h-[4.5rem] sm:min-h-[5rem]">
+
+
+
+                <!-- Left Details -->
+                <div class="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+                    <button @click="sidebarOpen = !sidebarOpen; localStorage.setItem('sidebar-collapsed', !sidebarOpen)"
+                        class="p-2 rounded-lg text-white hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-white/20 shrink-0">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                                d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
-                        <template x-if="count > 0">
-                            <span class="note-badge" x-text="count"></span>
-                        </template>
                     </button>
 
-                    <!-- Dropdown -->
-                    <div x-show="open" @click.away="open = false" class="note-dropdown" style="display: none;">
-                        <div
-                            style="padding: 10px 15px; border-bottom: 1px solid #eee; font-weight: bold; font-size: 0.85rem; color: #333;">
-                            Notifications</div>
-                        <div style="max-height: 300px; overflow-y: auto;">
-                            <template x-for="note in notifications" :key="note.id">
-                                <div class="note-item">
-                                    <span class="note-close" @click="markAsRead(note.id)"
-                                        title="Remove notification">&times;</span>
-                                    <div style="font-size: 0.75rem; color: var(--brand-blue); font-weight: bold;"
-                                        x-text="
-                                        note.data.type === 'assignment' ? 'Task Assigned' : 
-                                        note.data.type === 'invitation' ? 'Project Invitation' : 
-                                        note.data.type === 'removal' ? 'Project Access Revoked' : 
-                                        'Priority Alert'
-                                    "></div>
-                                    <div style="font-size: 0.8rem; font-weight: 600; margin: 2px 0; color: #333;"
-                                        x-text="note.data.project_name"></div>
-                                    <div style="font-size: 0.75rem; color: #666;" x-text="note.data.message"></div>
-
-                                    <template x-if="note.data.type === 'invitation'">
-                                        <div style="margin-top: 10px;"
-                                            x-data="{ localAccepted: note.data.accepted || false }">
-                                            <template x-if="localAccepted">
-                                                <div
-                                                    style="color: var(--success-color); font-weight: bold; font-size: 0.8rem; display: flex; align-items: center; gap: 5px;">
-                                                    <svg style="width: 14px; height: 14px;" fill="none"
-                                                        viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            stroke-width="2" d="M5 13l4 4L19 7" />
-                                                    </svg>
-                                                    Accepted & Joined
-                                                </div>
-                                            </template>
-                                            <template x-if="!localAccepted">
-                                                <a :href="note.data.actions.accept"
-                                                    @click="localAccepted = true; $event.target.innerText = 'Joining...';"
-                                                    class="btn btn-primary"
-                                                    style="padding: 6px 15px; font-size: 0.8rem; text-decoration: none; display: inline-block; background-color: var(--brand-orange); color: white;">
-                                                    Accept Invitation
-                                                </a>
-                                            </template>
-                                        </div>
-                                    </template>
-                                </div>
-                            </template>
-                            <template x-if="notifications.length === 0">
-                                <div
-                                    style="padding: 20px; text-align: center; color: #999; font-style: italic; font-size: 0.8rem;">
-                                    No new notifications</div>
-                            </template>
+                    <div class="flex flex-col justify-center min-w-0">
+                        <div class="flex items-center gap-2 sm:gap-3">
+                            <h1 class="text-base sm:text-lg lg:text-xl font-bold text-white tracking-tight truncate max-w-[120px] sm:max-w-none">
+                                {{ $project->name }}
+                            </h1>
+                            @if($project->status === 'archived')
+                                <span class="px-2 py-0.5 rounded text-[10px] font-black bg-white/20 text-white border border-white/30 uppercase tracking-widest backdrop-blur-md">
+                                    Archived
+                                </span>
+                            @endif
+                            <div
+                                class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold text-white shadow-inner border border-white/5 whitespace-nowrap">
+                                Progress: <span class="text-cppts-accent"
+                                    id="project-progress-value">{{ $project->progress ?: 0 }}%</span>
+                            </div>
+                        </div>
+                        <div class="text-[10px] sm:text-xs lg:text-sm font-medium text-blue-100/80 truncate">
+                            {{ $header }}
                         </div>
                     </div>
                 </div>
 
-                {{ $buttons ?? '' }}
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-2 sm:gap-4 lg:gap-6 shrink-0" x-data="notificationHandler()">
+
+
+                    <!-- Notification Bell -->
+                    <div class="relative" :class="sidebarOpen ? 'hidden sm:block' : ''">
+                        <button @click="toggleDropdown()" @click.away="open = false"
+                            class="relative p-2 rounded-full text-blue-100 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-white/20">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                            </svg>
+                            <template x-if="count > 0">
+                                <span
+                                    class="absolute top-0.5 right-0.5 inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-bold leading-none text-white transform translate-x-1/4 -translate-y-1/4 bg-red-500 rounded-full"
+                                    x-text="count"></span>
+                            </template>
+                        </button>
+
+                        <!-- Notification Dropdown -->
+                        <div x-show="open" x-transition.opacity.duration.200ms x-cloak
+                            class="absolute right-0 mt-3 w-80 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden origin-top-right" style="z-index: 9999;">
+                            <div
+                                class="px-5 py-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+                                <h3 class="font-bold text-gray-800">Notifications</h3>
+                                <button x-show="count > 0" @click="markAllAsRead" class="text-xs text-cppts-blue hover:text-blue-800 font-bold">Mark all as read</button>
+                            </div>
+
+                            <div class="max-h-96 overflow-y-auto w-full divide-y divide-gray-50">
+                                <template x-for="note in notifications" :key="note.id">
+                                    <div class="relative p-5 hover:bg-blue-50/30 transition-colors group cursor-pointer" :class="note.read_at === null ? 'bg-blue-50/50' : ''" @click="if(note.read_at === null) markAsRead(note.id)">
+                                        <button @click.stop="deleteNotification(note.id)"
+                                            class="absolute top-4 right-4 text-gray-300 hover:text-red-500 transition-colors">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M6 18L18 6M6 6l12 12"></path>
+                                            </svg>
+                                        </button>
+
+                                        <div class="text-xs font-bold text-cppts-blue mb-1 uppercase tracking-wider"
+                                            x-text="
+                                            note.data.type === 'assignment' ? 'Task Assigned' : 
+                                            note.data.type === 'project_assignment' ? 'Project Assigned' : 
+                                            note.data.type === 'project_unassignment' ? 'Project Unassigned' : 
+                                            note.data.type === 'invitation' ? 'Project Invitation' : 
+                                            note.data.type === 'removal' ? 'Access Revoked' : 
+                                            note.data.type === 'extension_requested' ? 'Timeline Extension Requested' :
+                                            note.data.type === 'extension_approved' ? 'Extension Approved' :
+                                            note.data.type === 'extension_rejected' ? 'Extension Rejected' :
+                                            note.data.type === 'activity_edit_requested' ? 'Activity Edit Requested' :
+                                            note.data.type === 'activity_edit_approved' ? 'Activity Edit Approved' :
+                                            note.data.type === 'activity_edit_rejected' ? 'Activity Edit Rejected' :
+                                            note.data.type === 'archive_request' ? 'Archive Request' :
+                                            'Priority Alert'
+                                        "></div>
+
+                                        <div class="font-semibold text-gray-800 mb-1" x-text="note.data.project_name">
+                                        </div>
+                                        <div class="text-sm text-gray-600 leading-relaxed" x-text="note.data.message">
+                                        </div>
+
+                                        <!-- Action Buttons -->
+                                        <template x-if="note.data.actions">
+                                            <div class="mt-3 flex gap-2">
+                                                <template x-if="note.data.responded === 'accepted'">
+                                                    <span class="text-[10px] font-black text-green-600 bg-green-50 px-2 py-1 rounded uppercase tracking-wider">Accepted</span>
+                                                </template>
+                                                <template x-if="note.data.responded === 'denied'">
+                                                    <span class="text-[10px] font-black text-red-600 bg-red-50 px-2 py-1 rounded uppercase tracking-wider">Declined</span>
+                                                </template>
+                                                <template x-if="!note.data.responded">
+                                                    <div class="flex gap-2">
+                                                        <a :href="note.data.actions.accept" class="px-3 py-1 bg-green-500 text-white text-[10px] font-black rounded hover:bg-green-600 transition-colors uppercase tracking-wider">Accept</a>
+                                                        <a :href="note.data.actions.deny" class="px-3 py-1 bg-gray-200 text-gray-700 text-[10px] font-black rounded hover:bg-gray-300 transition-colors uppercase tracking-wider">Decline</a>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </template>
+                                        <div x-show="note.read_at === null" class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-cppts-blue rounded-r"></div>
+                                    </div>
+                                </template>
+                                <template x-if="notifications.length === 0">
+                                    <div class="p-8 text-center text-gray-400 text-sm font-medium">
+                                        No new notifications
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Buttons Slot -->
+                    @if(isset($buttons))
+                        <div class="flex items-center gap-2" :class="sidebarOpen ? 'hidden sm:flex' : ''">
+                            <!-- Desktop/Tablet View (Symbols only on smaller screens) -->
+                            <div class="hidden sm:flex items-center gap-2">
+                                {{ $buttons }}
+                            </div>
+
+                            <!-- Mobile Action Menu -->
+                            <div class="sm:hidden relative" x-data="{ open: false }">
+                                <button @click="open = !open"
+                                    class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-cppts-accent rounded-lg hover:bg-orange-600 transition-colors shadow-md">
+                                    <span>Actions</span>
+                                    <svg class="w-3.5 h-3.5 transition-transform" :class="open ? 'rotate-180' : ''" fill="none"
+                                        stroke="currentColor" viewBox="0 0 24 24">
+
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </button>
+
+                                <div x-show="open" @click.away="open = false" x-transition.opacity.duration.200ms x-cloak
+                                    class="absolute right-0 mt-3 w-44 bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden z-50 origin-top-right">
+                                    <div class="p-1 space-y-0.5 responsive-action-menu">
+                                        {{ $buttons }}
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <style>
+                            /* Force buttons in the mobile menu to be full width and consistent */
+                            .responsive-action-menu button {
+                                width: 100% !important;
+                                justify-content: flex-start !important;
+                                border: none !important;
+                                background: transparent !important;
+                                color: #1e293b !important;
+                                padding: 8px 12px !important;
+                                border-radius: 8px !important;
+                                font-size: 0.8rem !important;
+                            }
+
+
+                            .responsive-action-menu button:hover {
+                                background: #f1f5f9 !important;
+                            }
+
+                            .responsive-action-menu button span {
+                                display: inline !important;
+                                /* Show text in menu */
+                                margin-left: 6px;
+                            }
+
+                            .responsive-action-menu button svg {
+                                color: #64748b !important;
+                                width: 1.1rem !important;
+                                height: 1.1rem !important;
+                            }
+
+                        </style>
+                    @endif
+
+
+                </div>
 
                 <script>
                     function notificationHandler() {
@@ -659,50 +393,220 @@
                             count: 0,
                             init() {
                                 this.fetchNotifications();
-                                setInterval(() => this.fetchNotifications(), 30000);
+                                setInterval(() => { if (!this.open) this.fetchNotifications(); }, 30000);
+                                window.addEventListener('refresh-notifications', () => this.fetchNotifications());
+                            },
+                            async toggleDropdown() {
+                                this.open = !this.open;
                             },
                             async fetchNotifications() {
                                 try {
-                                    const response = await fetch('{{ route('notifications.index') }}');
-                                    this.notifications = await response.json();
-                                    this.count = this.notifications.length;
-                                } catch (e) { console.error('Error fetching notes', e); }
+                                    const response = await fetch('{{ route('notifications.index') }}', {
+                                        headers: { 'Accept': 'application/json' }
+                                    });
+                                    if (!response.ok) {
+                                        if (response.status === 401 || response.status === 419) {
+                                            // Session expired, stop polling
+                                            return;
+                                        }
+                                        throw new Error('Network response was not ok');
+                                    }
+                                    const data = await response.json();
+                                    this.notifications = Array.isArray(data) ? data : [];
+                                    this.count = this.notifications.filter(n => n.read_at === null).length;
+                                } catch (e) {
+                                    console.error('Error fetching notes', e);
+                                    // If it's a syntax error (likely HTML returned), just clear notifications or ignore
+                                    if (e instanceof SyntaxError) {
+                                        this.notifications = [];
+                                    }
+                                }
                             },
                             async markAsRead(id) {
                                 try {
-                                    await fetch(`/notifications/${id}/read`, {
-                                        method: 'POST',
-                                        headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
-                                    });
+                                    await fetch(`/notifications/${id}/read`, { method: 'POST', headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }});
                                     this.fetchNotifications();
-                                } catch (e) { console.error('Error marking as read', e); }
+                                } catch (e) { console.error(e); }
+                            },
+                            async markAllAsRead() {
+                                try {
+                                    await fetch(`/notifications/read-all`, { method: 'POST', headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }});
+                                    this.fetchNotifications();
+                                } catch (e) { console.error(e); }
+                            },
+                            async deleteNotification(id) {
+                                SysConfirm('Are you sure you want to delete this notification?', async () => {
+                                    try {
+                                        await fetch(`/notifications/${id}`, {
+                                            method: 'DELETE',
+                                            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
+                                        });
+                                        this.fetchNotifications();
+                                    } catch (e) { console.error('Error deleting note', e); }
+                                }, 'Delete Notification', 'danger', 'Delete', true);
                             }
                         }
                     }
                 </script>
             </div>
-        </div>
+        </header>
 
-        {{ $slot }}
+        <!-- Dynamic Content Area -->
+        <main class="flex-grow flex flex-col overflow-y-auto print:overflow-visible bg-gray-50/50 print:bg-white pb-28 md:pb-8">
+            {{ $slot }}
+        </main>
+    </div>
+
+    </div>
+
+    <!-- Global Helpers -->
+    <script>
+        /**
+         * Formats an input field's value with commas as thousands separators.
+         * Usage: <input type="text" oninput="formatNumberInput(this)">
+         */
+        function formatNumberInput(input) {
+            // Get current cursor position
+            let cursorPostion = input.selectionStart;
+            let originalLength = input.value.length;
+
+            // Remove all non-numeric characters except for a single decimal point
+            let val = input.value.replace(/[^\d.]/g, '');
+            const parts = val.split('.');
+            let integerPart = parts[0];
+            let decimalPart = parts.length > 1 ? '.' + parts[1].substring(0, 2) : ''; // Limit to 2 decimals
+
+            // Add commas to the integer part
+            if (integerPart) {
+                // Remove leading zeros unless it's just '0'
+                integerPart = integerPart.replace(/^0+(?=\d)/, '');
+                integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            }
+
+            // Set the new value
+            input.value = integerPart + decimalPart;
+
+            // Adjust cursor position
+            let newLength = input.value.length;
+            cursorPostion = cursorPostion + (newLength - originalLength);
+            input.setSelectionRange(cursorPostion, cursorPostion);
+        }
+
+        /**
+         * Cleans a formatted number string back to a raw float string for database submission.
+         * Usage: let rawVal = cleanNumberInput(document.getElementById('myInput').value);
+         */
+        function cleanNumberInput(value) {
+            if (!value) return '';
+            // Remove all characters except digits and decimal point
+            return value.toString().replace(/[^\d.]/g, '');
+        }
+    </script>
+    <x-system-modal />
+
+    <!-- Project Info Modal -->
+    <div id="projectInfoModal" class="fixed inset-0 overflow-y-auto" style="display: none; z-index: 9999;">
+        <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity" onclick="closeProjectInfoModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+            <div class="relative transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-md mx-auto border border-gray-100">
+                <div class="bg-cppts-blue px-6 py-4 flex items-center justify-between">
+                    <h2 class="text-xl font-bold text-white">Project Details</h2>
+                    <button type="button" onclick="closeProjectInfoModal()" class="text-blue-100 hover:text-white transition-colors">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="px-6 py-6 space-y-4">
+                    <div>
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Project Name</label>
+                        <p id="infoModalName" class="text-gray-900 font-bold text-lg"></p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Location</label>
+                            <p id="infoModalLocation" class="text-gray-700 font-medium"></p>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Coordinates</label>
+                            <p id="infoModalCoordinates" class="text-gray-700 font-medium font-mono text-xs"></p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Start Date</label>
+                            <p id="infoModalStartDate" class="text-gray-700 font-medium"></p>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">End Date</label>
+                            <p id="infoModalEndDate" class="text-gray-700 font-medium"></p>
+                        </div>
+                    </div>
+                    <div class="pt-4 border-t border-gray-50 flex items-center justify-between">
+                        <div>
+                            <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Phase Count</label>
+                            <div class="flex items-center gap-2">
+                                <span id="infoModalPhaseCount" class="text-2xl font-black text-cppts-blue"></span>
+                                <span class="text-gray-400 font-bold uppercase text-[10px] tracking-widest">Phases</span>
+                            </div>
+                        </div>
+                        <div class="bg-blue-50 p-3 rounded-2xl">
+                            <svg class="w-8 h-8 text-cppts-blue opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-6 py-4 flex justify-between items-center rounded-b-3xl">
+                    @if($project->user_id === Auth::id() && $project->status !== 'archived')
+                    <button type="button" onclick="archiveProjectFromModal()" class="px-5 py-2.5 text-xs font-bold text-red-600 hover:bg-red-50 rounded-xl transition-all border border-red-100 flex items-center gap-2">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                        </svg>
+                        Archive Project
+                    </button>
+                    @endif
+                    <button type="button" onclick="closeProjectInfoModal()" class="px-5 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-700 hover:bg-gray-100 transition-colors shadow-sm">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
-        function toggleSidebar() {
-            document.body.classList.toggle('sidebar-collapsed');
+        function openProjectInfoModal(project, phaseCount) {
+            document.getElementById('infoModalName').innerText = project.name;
+            document.getElementById('infoModalLocation').innerText = project.location || 'N/A';
+            document.getElementById('infoModalCoordinates').innerText = project.coordinates || 'N/A';
+            document.getElementById('infoModalStartDate').innerText = project.start_date ? new Date(project.start_date).toLocaleDateString() : 'N/A';
+            document.getElementById('infoModalEndDate').innerText = project.end_date ? new Date(project.end_date).toLocaleDateString() : 'N/A';
+            document.getElementById('infoModalPhaseCount').innerText = phaseCount;
 
-            // Optional: Save preference to localStorage
-            const isCollapsed = document.body.classList.contains('sidebar-collapsed');
-            localStorage.setItem('sidebar-collapsed', isCollapsed);
+            document.getElementById('projectInfoModal').style.display = 'block';
         }
 
-        // Apply saved preference on load
-        document.addEventListener('DOMContentLoaded', () => {
-            if (localStorage.getItem('sidebar-collapsed') === 'true') {
-                document.body.classList.add('sidebar-collapsed');
-            }
-        });
-    </script>
+        function closeProjectInfoModal() {
+            document.getElementById('projectInfoModal').style.display = 'none';
+        }
 
+        function archiveProjectFromModal() {
+            SysConfirm('Are you sure you want to archive this project? It will be locked from further edits.', () => {
+                fetch('{{ route('projects.archive-request', $project) }}', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    SysAlert(data.message || 'Project archived successfully.', 'Success', 'success');
+                    setTimeout(() => window.location.href = '{{ route('workspaces.show', $project->workspace_id) }}', 1500);
+                });
+            }, 'Archive Project', 'danger', 'Archive project', false);
+        }
+    </script>
 </body>
 
 </html>

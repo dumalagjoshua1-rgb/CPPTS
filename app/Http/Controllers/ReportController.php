@@ -5,13 +5,12 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 
 use App\Models\Project;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class ReportController extends Controller
 {
-    public function index(Request $request, Project $project)
+    protected function getReportData(Request $request, Project $project)
     {
-        $this->authorize('view', $project);
-
         $range = $request->query('range', 'all'); // all, daily, weekly, monthly
         $startDate = null;
 
@@ -67,9 +66,13 @@ class ReportController extends Controller
 
         $pStart = $project->start_date ? \Carbon\Carbon::parse($project->start_date) : null;
         $pEnd = $project->end_date ? \Carbon\Carbon::parse($project->end_date) : null;
-        $now = now();
 
-        if ($pStart && $pEnd) {
+        // Freeze time to the project end date if it's a historical project
+        $now = ($project->is_historical && $pEnd) ? $pEnd : now();
+
+        if ($project->is_historical) {
+            $plannedProgress = $actualProgress;
+        } elseif ($pStart && $pEnd) {
             $totalDays = max(1, $pStart->diffInDays($pEnd));
             $elapsedDays = $pStart->isAfter($now) ? 0 : $pStart->diffInDays($now);
             $plannedProgress = min(100, (int) round(($elapsedDays / $totalDays) * 100));
@@ -87,7 +90,7 @@ class ReportController extends Controller
             ->where('is_sticky_critical', true)
             ->count();
 
-        return response()->json([
+        return [
             'project_kpis' => [
                 'budget_variance' => $budgetVariance,
                 'schedule_variance' => $scheduleVariance,
@@ -113,6 +116,65 @@ class ReportController extends Controller
                 'range' => $range,
                 'start_date' => $startDate ? $startDate->toDateString() : null
             ]
-        ]);
+        ];
+    }
+
+    public function index(Request $request, Project $project)
+    {
+        $this->authorize('view', $project);
+        $data = $this->getReportData($request, $project);
+        return response()->json($data);
+    }
+
+    public function print(Request $request, Project $project)
+    {
+        $this->authorize('view', $project);
+        $data = $this->getReportData($request, $project);
+        
+        $pdf = Pdf::loadView('workspace.reports_pdf', compact('project', 'data'));
+        
+        // Remove special characters from filename
+        $cleanName = preg_replace('/[^A-Za-z0-9_\-\.]/', '_', $project->name);
+        return $pdf->stream($cleanName . '_Report.pdf');
+    }
+    public function activities(Request $request, Project $project)
+    {
+        $this->authorize('view', $project);
+        $status = $request->query('status');
+        $type = $request->query('type'); // 'overdue', 'critical', 'issues'
+
+        $query = $project->tasks()->with('phase');
+
+        if ($status) {
+            if ($status === 'in_progress') {
+                $query->whereIn('status', ['in_progress', 'progress']);
+            } else {
+                $query->where('status', $status);
+            }
+        }
+
+        if ($type === 'overdue') {
+            $query->where('status', '!=', 'complete')->where('due_date', '<', now());
+        } elseif ($type === 'critical') {
+            $query->where('is_sticky_critical', true);
+        } elseif ($type === 'issues') {
+            // "Issues" is interpreted as non-completed tasks
+            $query->where('status', '!=', 'complete');
+        }
+
+        $activities = $query->get()->map(function ($task) {
+            return [
+                'id' => $task->id,
+                'name' => $task->title,
+                'phase' => $task->phase ? $task->phase->name : 'N/A',
+                'status' => $task->status,
+                'progress' => $task->progress,
+                'due_date' => $task->due_date ? $task->due_date->format('M d, Y') : 'N/A',
+                'is_overdue' => $task->status !== 'complete' && $task->due_date && $task->due_date->isPast(),
+                'is_critical' => $task->is_sticky_critical
+            ];
+        });
+
+        return response()->json($activities);
     }
 }

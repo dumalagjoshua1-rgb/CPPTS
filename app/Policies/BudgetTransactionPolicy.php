@@ -14,12 +14,19 @@ class BudgetTransactionPolicy
      */
     public function viewAny(User $user, Project $project): bool
     {
-        if ($user->id === $project->user_id) return true;
+        if ($project->workspace && $project->workspace->user_id === $user->id)
+            return true;
 
-        $membership = $project->teamMembers()->where('user_id', $user->id)->first();
-        if (!$membership || $membership->status !== 'accepted') return false;
+        $membership = $project->workspace ? $project->workspace->teamMembers()->where('user_id', $user->id)->first() : null;
+        if (!$membership || $membership->status !== 'accepted')
+            return false;
 
-        return in_array($membership->role, ['pm', 'engineer', 'client']);
+        $role = $membership->role;
+        if ($role === 'Admin')
+            return true;
+
+        $perms = $membership->permissions ?? [];
+        return !in_array('view_only', $perms); // If not strictly view only, assume they can see budget.
     }
 
     /**
@@ -35,12 +42,19 @@ class BudgetTransactionPolicy
      */
     public function create(User $user, Project $project): bool
     {
-        if ($user->id === $project->user_id) return true;
+        if ($project->workspace && $project->workspace->user_id === $user->id)
+            return true;
 
-        $membership = $project->teamMembers()->where('user_id', $user->id)->first();
-        if (!$membership || $membership->status !== 'accepted') return false;
+        $membership = $project->workspace ? $project->workspace->teamMembers()->where('user_id', $user->id)->first() : null;
+        if (!$membership || $membership->status !== 'accepted')
+            return false;
 
-        return in_array($membership->role, ['pm', 'engineer']);
+        $role = $membership->role;
+        if ($role === 'Admin')
+            return true;
+
+        $perms = $membership->permissions ?? [];
+        return in_array('update_activity', $perms); // Let's proxy budget creation power with activity update for now.
     }
 
     /**
@@ -57,12 +71,19 @@ class BudgetTransactionPolicy
     public function delete(User $user, BudgetTransaction $budgetTransaction): bool
     {
         $project = $budgetTransaction->project;
-        if ($user->id === $project->user_id) return true;
+        if ($project->workspace && $project->workspace->user_id === $user->id)
+            return true;
 
-        $membership = $project->teamMembers()->where('user_id', $user->id)->first();
-        if (!$membership || $membership->status !== 'accepted') return false;
+        $membership = $project->workspace ? $project->workspace->teamMembers()->where('user_id', $user->id)->first() : null;
+        if (!$membership || $membership->status !== 'accepted')
+            return false;
 
-        return in_array($membership->role, ['pm', 'engineer']);
+        $role = $membership->role;
+        if ($role === 'Admin')
+            return true;
+
+        $perms = $membership->permissions ?? [];
+        return in_array('update_activity', $perms);
     }
 
     /**

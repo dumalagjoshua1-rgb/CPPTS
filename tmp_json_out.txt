@@ -1,0 +1,19 @@
+[
+    {
+        "id": "6a009ea8-5d72-4b34-849c-eb67997fced0",
+        "type": "App\\Notifications\\TaskAnomaly",
+        "notifiable_type": "App\\Models\\User",
+        "notifiable_id": 9,
+        "data": {
+            "task_id": 51,
+            "project_id": 9,
+            "project_name": "Construction of Three-Storey Computer Laboratory Building",
+            "description": "Structural Concrete A 28 days",
+            "type": "issue",
+            "message": "Suspicious Activity Detected (AI Score: -0.5): Structural Concrete A 28 days"
+        },
+        "read_at": null,
+        "created_at": "2026-03-15T22:59:51.000000Z",
+        "updated_at": "2026-03-15T22:59:51.000000Z"
+    }
+]

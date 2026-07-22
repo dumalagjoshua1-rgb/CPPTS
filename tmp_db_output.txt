@@ -1,0 +1,302 @@
+Pay Item: 103 (5)
+Description: Shoring, cribbing and related works
+Unit: Lump sum
+Array
+(
+    [0] => 103 (5)
+    [1] => a
+    [2] => Shoring, cribbing and related works
+    [3] => 
+    [4] => 
+    [5] => Shoring
+    [6] => Lump sum
+)
+
+-------------------
+Pay Item: 103 (5)
+Description: Shoring, cribbing and related works
+Unit: Lump sum
+Array
+(
+    [0] => 103 (5)
+    [1] => b
+    [2] => Shoring, cribbing and related works
+    [3] => 
+    [4] => 
+    [5] => Cribbing/
+Cofferdamming
+    [6] => Lump sum
+)
+
+-------------------
+Pay Item: 103 (6)
+Description: Pipe culverts and drain excavation
+Unit: Cubic Meter
+Array
+(
+    [0] => 103 (6)
+    [1] => a
+    [2] => Pipe culverts and drain excavation
+    [3] => 
+    [4] => 
+    [5] => Common Soil
+    [6] => Cubic Meter
+)
+
+-------------------
+Pay Item: 103 (6)
+Description: Pipe culverts and drain excavation
+Unit: Cubic Meter
+Array
+(
+    [0] => 103 (6)
+    [1] => b
+    [2] => Pipe culverts and drain excavation
+    [3] => 
+    [4] => 
+    [5] => Soft Rock
+    [6] => Cubic Meter
+)
+
+-------------------
+Pay Item: 103 (6)
+Description: Pipe culverts and drain excavation
+Unit: Cubic Meter
+Array
+(
+    [0] => 103 (6)
+    [1] => c
+    [2] => Pipe culverts and drain excavation
+    [3] => 
+    [4] => 
+    [5] => Hard Rock
+    [6] => Cubic Meter
+)
+
+-------------------
+Pay Item: 104 (1)
+Description: Embankment from roadway excavation
+Unit: Cubic Meter
+Array
+(
+    [0] => 104 (1)
+    [1] => a
+    [2] => Embankment from roadway excavation
+    [3] => 
+    [4] => 
+    [5] => Common Soil
+    [6] => Cubic Meter
+)
+
+-------------------
+Pay Item: 104 (1)
+Description: Embankment from roadway excavation
+Unit: Cubic Meter
+Array
+(
+    [0] => 104 (1)
+    [1] => b
+    [2] => Embankment from roadway excavation
+    [3] => 
+    [4] => 
+    [5] => Soft Rock
+    [6] => Cubic Meter
+)
+
+-------------------
+Pay Item: 104 (1)
+Description: Embankment from roadway excavation
+Unit: Cubic Meter
+Array
+(
+    [0] => 104 (1)
+    [1] => c
+    [2] => Embankment from roadway excavation
+    [3] => 
+    [4] => 
+    [5] => Hard Rock
+    [6] => Cubic Meter
+)
+
+-------------------
+Pay Item: 104 (2)
+Description: Embankment from borrow
+Unit: Cubic Meter
+Array
+(
+    [0] => 104 (2)
+    [1] => a
+    [2] => Embankment from borrow
+    [3] => 
+    [4] => 
+    [5] => Common Soil
+    [6] => Cubic Meter
+)
+
+-------------------
+Pay Item: 104 (2)
+Description: Embankment from borrow
+Unit: Cubic Meter
+Array
+(
+    [0] => 104 (2)
+    [1] => b
+    [2] => Embankment from borrow
+    [3] => 
+    [4] => 
+    [5] => Soft Rock
+    [6] => Cubic Meter
+)
+
+-------------------
+Pay Item: 104 (2)
+Description: Embankment from borrow
+Unit: Cubic Meter
+Array
+(
+    [0] => 104 (2)
+    [1] => c
+    [2] => Embankment from borrow
+    [3] => 
+    [4] => 
+    [5] => Hard Rock
+    [6] => Cubic Meter
+)
+
+-------------------
+Pay Item: 104 (2)
+Description: Embankment from borrow
+Unit: Cubic Meter
+Array
+(
+    [0] => 104 (2)
+    [1] => d
+    [2] => Embankment from borrow
+    [3] => 
+    [4] => 
+    [5] => Granular Coarse
+Material
+    [6] => Cubic Meter
+)
+
+-------------------
+Pay Item: 104 (2)
+Description: Embankment from borrow
+Unit: Cubic Meter
+Array
+(
+    [0] => 104 (2)
+    [1] => e
+    [2] => Embankment from borrow
+    [3] => 
+    [4] => 
+    [5] => Granular Fine Material
+    [6] => Cubic Meter
+)
+
+-------------------
+Pay Item: 104 (3)
+Description: Selected Borrow for topping
+Unit: Cubic Meter
+Array
+(
+    [0] => 104 (3)
+    [1] => a
+    [2] => Selected Borrow for topping
+    [3] => 
+    [4] => 
+    [5] => Case 1
+    [6] => Cubic Meter
+)
+
+-------------------
+Pay Item: 104 (3)
+Description: Selected Borrow for topping
+Unit: Cubic Meter
+Array
+(
+    [0] => 104 (3)
+    [1] => b
+    [2] => Selected Borrow for topping
+    [3] => 
+    [4] => 
+    [5] => Case 2
+    [6] => Cubic Meter
+)
+
+-------------------
+Pay Item: 104 (4)
+Description: Earth Berm
+Unit: Cubic Meter
+Array
+(
+    [0] => 104 (4)
+    [1] => 
+    [2] => Earth Berm
+    [3] => 
+    [4] => 
+    [5] => 
+    [6] => Cubic Meter
+)
+
+-------------------
+Pay Item: 104 (5)
+Description: Boulder Fill
+Unit: Cubic Meter
+Array
+(
+    [0] => 104 (5)
+    [1] => 
+    [2] => Boulder Fill
+    [3] => 
+    [4] => 
+    [5] => 
+    [6] => Cubic Meter
+)
+
+-------------------
+Pay Item: 104 (6)
+Description: Preload, relocated, and compacted
+Unit: Cubic Meter
+Array
+(
+    [0] => 104 (6)
+    [1] => 
+    [2] => Preload, relocated, and compacted
+    [3] => 
+    [4] => 
+    [5] => Common Borrow
+    [6] => Cubic Meter
+)
+
+-------------------
+Pay Item: 104 (7)
+Description: Embankment from structure excavation
+Unit: Cubic Meter
+Array
+(
+    [0] => 104 (7)
+    [1] => 
+    [2] => Embankment from structure excavation
+    [3] => 
+    [4] => 
+    [5] => 
+    [6] => Cubic Meter
+)
+
+-------------------
+Pay Item: 105 (1)
+Description: Subgrade Preparation
+Unit: Square Meter
+Array
+(
+    [0] => 105 (1)
+    [1] => a
+    [2] => Subgrade Preparation
+    [3] => 
+    [4] => 
+    [5] => Common Material
+    [6] => Square Meter
+)
+
+-------------------

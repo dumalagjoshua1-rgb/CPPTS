@@ -121,6 +121,34 @@
                     $totalPrevProgress = 0;
                     $totalPeriodProgress = 0;
                     $totalToDateProgress = 0;
+
+                    $splCount = 0;
+                    function toRoman($num)
+                    {
+                        $n = intval($num);
+                        $result = '';
+                        $lookup = [
+                            'M' => 1000,
+                            'CM' => 900,
+                            'D' => 500,
+                            'CD' => 400,
+                            'C' => 100,
+                            'XC' => 90,
+                            'L' => 50,
+                            'XL' => 40,
+                            'X' => 10,
+                            'IX' => 9,
+                            'V' => 5,
+                            'IV' => 4,
+                            'I' => 1
+                        ];
+                        foreach ($lookup as $roman => $value) {
+                            $matches = intval($n / $value);
+                            $result .= str_repeat($roman, $matches);
+                            $n = $n % $value;
+                        }
+                        return $result;
+                    }
                 @endphp
                 @foreach($tasks as $task)
                     @php
@@ -133,9 +161,15 @@
                         $totalPrevProgress += $task->previous_progress;
                         $totalPeriodProgress += $task->this_period_progress;
                         $totalToDateProgress += $task->to_date_progress;
+
+                        $displayItemNo = $task->item_no;
+                        if ($task->is_spl) {
+                            $splCount++;
+                            $displayItemNo = 'SPL ' . toRoman($splCount);
+                        }
                     @endphp
                     <tr>
-                        <td>{{ $task->item_no }}</td>
+                        <td>{{ $displayItemNo }}</td>
                         <td>{{ $task->title }}</td>
                         <td>{{ $task->unit }}</td>
                         <td class="text-right">{{ number_format($task->qty, 2) }}</td>

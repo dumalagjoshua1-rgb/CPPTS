@@ -12,6 +12,7 @@ class BudgetTransaction extends Model
     protected $fillable = [
         'project_id',
         'task_id',
+        'task_update_id',
         'category',
         'budgeted_amount',
         'actual_amount',
@@ -19,6 +20,7 @@ class BudgetTransaction extends Model
         'date',
         'type'
     ];
+
 
     protected $casts = [
         'date' => 'date',
@@ -35,4 +37,10 @@ class BudgetTransaction extends Model
     {
         return $this->belongsTo(Task::class);
     }
+
+    public function taskUpdate()
+    {
+        return $this->belongsTo(TaskUpdate::class);
+    }
 }
+

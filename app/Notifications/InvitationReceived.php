@@ -33,8 +33,10 @@ class InvitationReceived extends Notification
             'project_name' => $this->project->name,
             'message' => "{$this->inviter->name} invited you to join \"{$this->project->name}\"",
             'actions' => [
-                'accept' => route('workspace.team.accept', $this->project->id)
-            ]
+                'accept' => route('workspace.team.accept', $this->project->id, false),
+                'deny' => route('workspace.team.deny', $this->project->id, false)
+            ],
+            'responded' => null // 'accepted' or 'denied'
         ];
     }
 }

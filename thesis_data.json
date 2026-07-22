@@ -1,0 +1,300 @@
+{
+    "projects": [
+        {
+            "id": 1,
+            "name": "Cartwright, DuBuque and Bernhard Project",
+            "budget": "4055165.00",
+            "start_date": "2014-07-02",
+            "end_date": "2026-11-29",
+            "progress": 87
+        },
+        {
+            "id": 2,
+            "name": "Hansen LLC Project",
+            "budget": "2856539.00",
+            "start_date": "1992-07-15",
+            "end_date": "2026-04-02",
+            "progress": 96
+        },
+        {
+            "id": 3,
+            "name": "Schuppe, Morissette and Corwin Project",
+            "budget": "3113353.00",
+            "start_date": "2022-08-12",
+            "end_date": "2026-07-19",
+            "progress": 56
+        },
+        {
+            "id": 4,
+            "name": "Hall Renov",
+            "budget": "100000.00",
+            "start_date": "2026-02-08",
+            "end_date": "2027-02-08",
+            "progress": 0
+        },
+        {
+            "id": 5,
+            "name": "Building A",
+            "budget": "10000000.00",
+            "start_date": "2026-02-10",
+            "end_date": "2027-02-10",
+            "progress": 0
+        },
+        {
+            "id": 6,
+            "name": "3 Story Comlab",
+            "budget": "2736972.00",
+            "start_date": "2026-02-18",
+            "end_date": "2026-10-18",
+            "progress": 46
+        },
+        {
+            "id": 7,
+            "name": "House A",
+            "budget": "1000000.00",
+            "start_date": "2026-02-23",
+            "end_date": "2026-04-23",
+            "progress": 0
+        },
+        {
+            "id": 8,
+            "name": "Timoy building",
+            "budget": "200000000.00",
+            "start_date": "2026-02-24",
+            "end_date": "2027-02-28",
+            "progress": 0
+        },
+        {
+            "id": 9,
+            "name": "DPWH Test Project",
+            "budget": "1000000.00",
+            "start_date": "2026-03-01",
+            "end_date": "2026-12-31",
+            "progress": 0
+        },
+        {
+            "id": 10,
+            "name": "Test Project 123",
+            "budget": "1000000.00",
+            "start_date": null,
+            "end_date": null,
+            "progress": 0
+        },
+        {
+            "id": 11,
+            "name": "BSCS Building",
+            "budget": "1000000.00",
+            "start_date": "2026-03-02",
+            "end_date": "2026-05-02",
+            "progress": 0
+        },
+        {
+            "id": 12,
+            "name": "Mine",
+            "budget": "10000000.00",
+            "start_date": "2026-03-02",
+            "end_date": "2027-03-02",
+            "progress": 0
+        },
+        {
+            "id": 13,
+            "name": "Sample",
+            "budget": "1000000.00",
+            "start_date": "2026-03-02",
+            "end_date": "2027-03-02",
+            "progress": 0
+        },
+        {
+            "id": 14,
+            "name": "New Construction Project",
+            "budget": "5000000.00",
+            "start_date": null,
+            "end_date": null,
+            "progress": 0
+        }
+    ],
+    "phases": [
+        {
+            "id": 1,
+            "project_id": 12,
+            "name": "Phase 1 - BSCS Building",
+            "progress": 0
+        },
+        {
+            "id": 2,
+            "project_id": 13,
+            "name": "Phase 1: Layout",
+            "progress": 0
+        },
+        {
+            "id": 3,
+            "project_id": 13,
+            "name": "Phase 2",
+            "progress": 0
+        },
+        {
+            "id": 4,
+            "project_id": 13,
+            "name": "Phase 3",
+            "progress": 0
+        },
+        {
+            "id": 5,
+            "project_id": 14,
+            "name": "Phase 1",
+            "progress": 0
+        }
+    ],
+    "tasks": [
+        {
+            "id": 1,
+            "project_id": 1,
+            "title": "Nostrum esse neque necessitatibus.",
+            "status": "complete",
+            "due_date": "2026-02-17",
+            "amount": null,
+            "cumulative_accomplished_qty": "0.00",
+            "progress": 0
+        },
+        {
+            "id": 2,
+            "project_id": 1,
+            "title": "Voluptatum adipisci vel et.",
+            "status": "todo",
+            "due_date": "2026-02-08",
+            "amount": null,
+            "cumulative_accomplished_qty": "0.00",
+            "progress": 0
+        },
+        {
+            "id": 3,
+            "project_id": 1,
+            "title": "Vel voluptatem ad atque occaecati omnis.",
+            "status": "in_progress",
+            "due_date": "2026-02-12",
+            "amount": null,
+            "cumulative_accomplished_qty": "0.00",
+            "progress": 0
+        },
+        {
+            "id": 4,
+            "project_id": 1,
+            "title": "Est incidunt velit omnis quia optio.",
+            "status": "review",
+            "due_date": "2026-02-11",
+            "amount": null,
+            "cumulative_accomplished_qty": "0.00",
+            "progress": 0
+        },
+        {
+            "id": 5,
+            "project_id": 1,
+            "title": "Ut accusantium voluptatem laudantium.",
+            "status": "complete",
+            "due_date": "2026-02-21",
+            "amount": null,
+            "cumulative_accomplished_qty": "0.00",
+            "progress": 0
+        },
+        {
+            "id": 6,
+            "project_id": 1,
+            "title": "Autem ullam error nulla.",
+            "status": "in_progress",
+            "due_date": "2026-03-22",
+            "amount": null,
+            "cumulative_accomplished_qty": "0.00",
+            "progress": 0
+        },
+        {
+            "id": 7,
+            "project_id": 1,
+            "title": "Nemo quo et cumque maxime.",
+            "status": "review",
+            "due_date": "2026-04-01",
+            "amount": null,
+            "cumulative_accomplished_qty": "0.00",
+            "progress": 0
+        },
+        {
+            "id": 8,
+            "project_id": 1,
+            "title": "Magnam sit aut sit ipsam.",
+            "status": "in_progress",
+            "due_date": "2026-04-05",
+            "amount": null,
+            "cumulative_accomplished_qty": "0.00",
+            "progress": 0
+        },
+        {
+            "id": 9,
+            "project_id": 1,
+            "title": "In omnis deleniti magni.",
+            "status": "in_progress",
+            "due_date": "2026-03-12",
+            "amount": null,
+            "cumulative_accomplished_qty": "0.00",
+            "progress": 0
+        },
+        {
+            "id": 10,
+            "project_id": 1,
+            "title": "Quos enim qui sapiente.",
+            "status": "review",
+            "due_date": "2026-04-03",
+            "amount": null,
+            "cumulative_accomplished_qty": "0.00",
+            "progress": 0
+        },
+        {
+            "id": 11,
+            "project_id": 2,
+            "title": "Vel molestiae eos quia.",
+            "status": "review",
+            "due_date": "2026-03-05",
+            "amount": null,
+            "cumulative_accomplished_qty": "0.00",
+            "progress": 0
+        },
+        {
+            "id": 12,
+            "project_id": 2,
+            "title": "Dignissimos sed vel sit velit.",
+            "status": "in_progress",
+            "due_date": "2026-03-08",
+            "amount": null,
+            "cumulative_accomplished_qty": "0.00",
+            "progress": 0
+        },
+        {
+            "id": 13,
+            "project_id": 2,
+            "title": "Occaecati enim nesciunt ad.",
+            "status": "review",
+            "due_date": "2026-02-23",
+            "amount": null,
+            "cumulative_accomplished_qty": "0.00",
+            "progress": 0
+        },
+        {
+            "id": 14,
+            "project_id": 2,
+            "title": "In aliquid et.",
+            "status": "review",
+            "due_date": "2026-04-01",
+            "amount": null,
+            "cumulative_accomplished_qty": "0.00",
+            "progress": 0
+        },
+        {
+            "id": 15,
+            "project_id": 2,
+            "title": "Enim accusamus doloremque aut laborum.",
+            "status": "review",
+            "due_date": "2026-02-23",
+            "amount": null,
+            "cumulative_accomplished_qty": "0.00",
+            "progress": 0
+        }
+    ]
+}

@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Models\Project;
+use App\Models\Workspace;
 use App\Models\TeamMember;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
@@ -12,10 +12,10 @@ class TeamMemberPolicy
     /**
      * Determine whether the user can view any models.
      */
-    public function viewAny(User $user, Project $project): bool
+    public function viewAny(User $user, Workspace $workspace): bool
     {
-        return $user->id === $project->user_id || 
-               $project->teamMembers()->where('user_id', $user->id)->where('status', 'accepted')->exists();
+        return $user->id === $workspace->user_id ||
+            $workspace->teamMembers()->where('user_id', $user->id)->where('status', 'accepted')->exists();
     }
 
     /**
@@ -23,23 +23,24 @@ class TeamMemberPolicy
      */
     public function view(User $user, TeamMember $teamMember): bool
     {
-        $project = $teamMember->project;
-        return $user->id === $project->user_id || 
-               $project->teamMembers()->where('user_id', $user->id)->where('status', 'accepted')->exists();
+        $workspace = $teamMember->workspace;
+        return $user->id === $workspace->user_id ||
+            $workspace->teamMembers()->where('user_id', $user->id)->where('status', 'accepted')->exists();
     }
 
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user, Project $project): bool
+    public function create(User $user, Workspace $workspace): bool
     {
-        if ($user->id === $project->user_id) return true;
-        
-        return $project->teamMembers()
-                      ->where('user_id', $user->id)
-                      ->where('role', 'pm')
-                      ->where('status', 'accepted')
-                      ->exists();
+        if ($user->id === $workspace->user_id)
+            return true;
+
+        return $workspace->teamMembers()
+            ->where('user_id', $user->id)
+            ->where('role', 'Admin')
+            ->where('status', 'accepted')
+            ->exists();
     }
 
     /**
@@ -47,18 +48,21 @@ class TeamMemberPolicy
      */
     public function update(User $user, TeamMember $teamMember): bool
     {
-        $project = $teamMember->project;
-        // Owners can update anyone. PMs can update others but not owner.
-        if ($user->id === $project->user_id) return true;
-        
-        // If PM, check if they are trying to update owner (forbidden)
-        if ($teamMember->user_id === $project->user_id) return false;
+        $workspace = $teamMember->workspace;
 
-        return $project->teamMembers()
-                      ->where('user_id', $user->id)
-                      ->where('role', 'pm')
-                      ->where('status', 'accepted')
-                      ->exists();
+        // Owners can update anyone. Admins can update others but not owner.
+        if ($user->id === $workspace->user_id)
+            return true;
+
+        // If Admin, check if they are trying to update owner (forbidden)
+        if ($teamMember->user_id === $workspace->user_id)
+            return false;
+
+        return $workspace->teamMembers()
+            ->where('user_id', $user->id)
+            ->where('role', 'Admin')
+            ->where('status', 'accepted')
+            ->exists();
     }
 
     /**
@@ -66,16 +70,19 @@ class TeamMemberPolicy
      */
     public function delete(User $user, TeamMember $teamMember): bool
     {
-        $project = $teamMember->project;
-        if ($user->id === $project->user_id) return true;
+        $workspace = $teamMember->workspace;
 
-        if ($teamMember->user_id === $project->user_id) return false;
+        if ($user->id === $workspace->user_id)
+            return true;
 
-        return $project->teamMembers()
-                      ->where('user_id', $user->id)
-                      ->where('role', 'pm')
-                      ->where('status', 'accepted')
-                      ->exists();
+        if ($teamMember->user_id === $workspace->user_id)
+            return false;
+
+        return $workspace->teamMembers()
+            ->where('user_id', $user->id)
+            ->where('role', 'Admin')
+            ->where('status', 'accepted')
+            ->exists();
     }
 
     /**

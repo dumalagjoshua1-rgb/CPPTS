@@ -1,0 +1,227 @@
+{
+    "activity_logs": [
+        "id",
+        "project_id",
+        "user_id",
+        "action",
+        "description",
+        "metadata",
+        "created_at",
+        "updated_at"
+    ],
+    "budget_transactions": [
+        "id",
+        "project_id",
+        "task_id",
+        "category",
+        "budgeted_amount",
+        "actual_amount",
+        "description",
+        "date",
+        "type",
+        "created_at",
+        "updated_at"
+    ],
+    "cache": [
+        "key",
+        "value",
+        "expiration"
+    ],
+    "cache_locks": [
+        "key",
+        "owner",
+        "expiration"
+    ],
+    "documents": [
+        "id",
+        "project_id",
+        "uploaded_by",
+        "name",
+        "file_path",
+        "file_size",
+        "file_type",
+        "folder",
+        "tags",
+        "created_at",
+        "updated_at"
+    ],
+    "dpwh_items": [
+        "id",
+        "volume",
+        "division",
+        "part",
+        "sub_part",
+        "item_no",
+        "item_title",
+        "pay_item_no",
+        "description",
+        "unit",
+        "remarks",
+        "raw_data",
+        "created_at",
+        "updated_at"
+    ],
+    "failed_jobs": [
+        "id",
+        "uuid",
+        "connection",
+        "queue",
+        "payload",
+        "exception",
+        "failed_at"
+    ],
+    "job_batches": [
+        "id",
+        "name",
+        "total_jobs",
+        "pending_jobs",
+        "failed_jobs",
+        "failed_job_ids",
+        "options",
+        "cancelled_at",
+        "created_at",
+        "finished_at"
+    ],
+    "jobs": [
+        "id",
+        "queue",
+        "payload",
+        "attempts",
+        "reserved_at",
+        "available_at",
+        "created_at"
+    ],
+    "migrations": [
+        "id",
+        "migration",
+        "batch"
+    ],
+    "notifications": [
+        "id",
+        "type",
+        "notifiable_type",
+        "notifiable_id",
+        "data",
+        "read_at",
+        "created_at",
+        "updated_at"
+    ],
+    "password_reset_tokens": [
+        "email",
+        "token",
+        "created_at"
+    ],
+    "phases": [
+        "id",
+        "project_id",
+        "name",
+        "start_date",
+        "end_date",
+        "status",
+        "progress",
+        "created_at",
+        "updated_at",
+        "assigned_to"
+    ],
+    "project_phases": [
+        "id",
+        "project_id",
+        "name",
+        "order",
+        "created_at",
+        "updated_at"
+    ],
+    "projects": [
+        "id",
+        "user_id",
+        "name",
+        "description",
+        "location",
+        "budget",
+        "start_date",
+        "end_date",
+        "update_frequency",
+        "status",
+        "progress",
+        "created_at",
+        "updated_at"
+    ],
+    "sessions": [
+        "id",
+        "user_id",
+        "ip_address",
+        "user_agent",
+        "payload",
+        "last_activity"
+    ],
+    "task_dependencies": [
+        "id",
+        "task_id",
+        "depends_on_task_id",
+        "created_at",
+        "updated_at"
+    ],
+    "task_updates": [
+        "id",
+        "task_id",
+        "user_id",
+        "accomplished_qty",
+        "actual_amount",
+        "progress_added_percent",
+        "proof_image_path",
+        "remarks",
+        "is_anomaly",
+        "anomaly_score",
+        "created_at",
+        "updated_at"
+    ],
+    "tasks": [
+        "id",
+        "project_id",
+        "dpwh_item_id",
+        "project_phase_id",
+        "title",
+        "description",
+        "status",
+        "priority",
+        "assigned_to",
+        "due_date",
+        "order",
+        "created_at",
+        "updated_at",
+        "item_no",
+        "qty",
+        "unit",
+        "amount",
+        "weight",
+        "cumulative_accomplished_qty",
+        "cumulative_actual_amount",
+        "last_update_date",
+        "approved_by",
+        "assigned_date",
+        "progress",
+        "is_sticky_critical",
+        "phase_id"
+    ],
+    "team_members": [
+        "id",
+        "project_id",
+        "user_id",
+        "role",
+        "status",
+        "permissions",
+        "joined_at",
+        "created_at",
+        "updated_at"
+    ],
+    "users": [
+        "id",
+        "name",
+        "email",
+        "email_verified_at",
+        "password",
+        "remember_token",
+        "created_at",
+        "updated_at"
+    ]
+}

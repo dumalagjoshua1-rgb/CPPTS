@@ -2,12 +2,12 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
@@ -56,11 +56,23 @@ class User extends Authenticatable
         return $this->hasMany(TeamMember::class); // Projects user is a member of
     }
 
-    public function memberProjects()
+    public function workspaces()
     {
-        return $this->belongsToMany(Project::class, 'team_members', 'user_id', 'project_id')
+        return $this->hasMany(Workspace::class);
+    }
+
+    public function memberWorkspaces()
+    {
+        return $this->belongsToMany(Workspace::class, 'team_members', 'user_id', 'workspace_id')
                     ->withPivot('role', 'status', 'permissions', 'joined_at')
                     ->wherePivot('status', 'accepted');
+    }
+
+    // Projects they can access because they are part of a workspace
+    public function accessibleProjects()
+    {
+        $workspaceIds = $this->memberWorkspaces()->pluck('workspaces.id')->concat($this->workspaces()->pluck('id'));
+        return Project::whereIn('workspace_id', $workspaceIds);
     }
 
     public function tasks()

@@ -14,11 +14,14 @@ export default {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
-            'cppts-primary': '#F4F7F6',   // Light Background
-            'cppts-secondary': '#FFFFFF', // White Card/Header
-            'cppts-accent': '#FF8200',    // Orange
-            'cppts-light': '#222222',     // Dark Text (Semantic drift accepted for now)
-            'cppts-blue': '#0056A3',      // Added explicit Blue for brand usage if needed
+            colors: {
+                'cppts-primary': '#F4F7F6',   // Light Background
+                'cppts-secondary': '#FFFFFF', // White Card/Header
+                'cppts-accent': '#FF8200',    // Orange
+                'cppts-light': '#222222',     // Dark Text
+                'cppts-blue': '#0056A3',      // Brand Blue
+                'cppts-blue-dark': '#004481', // Darker blue for gradients
+            }
         },
     },
 
